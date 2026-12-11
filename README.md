@@ -1,4 +1,4 @@
-# HerCare: home helper services platform
+# TakeMyHelp: home helper services platform
 
 Monorepo: one repository, deployable parts.
 
