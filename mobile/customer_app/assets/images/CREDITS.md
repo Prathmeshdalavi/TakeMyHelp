@@ -30,3 +30,7 @@ their written consent) before launch.
 
 Images were downloaded at 800-900 px wide with Pexels' own compression.
 When swapping in real photography later, replace the files and update this table.
+
+## Brand
+
+`brand_mascot.png` and `brand_wordmark.png` are cut from the TakeMyHelp logo supplied by the owner (December 2026).

@@ -13,7 +13,7 @@ Future<void> _pumpFor(WidgetTester tester, int ms) async {
 
 Future<void> _toLogin(WidgetTester tester) async {
   await tester.pumpWidget(const ProviderScope(child: CustomerApp()));
-  expect(find.text('TakeMyHelp'), findsOneWidget); // splash
+  expect(find.bySemanticsLabel('TakeMyHelp'), findsOneWidget); // splash
   await _pumpFor(tester, 2400);
 }
 
