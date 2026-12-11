@@ -231,7 +231,10 @@ class _LogoGroup extends StatelessWidget {
             height: mh,
             child: Opacity(
               opacity: 1 - exit,
+              // Hide her only below her base line, never at the top or
+              // sides, so the overshoot and the wave are never cut off.
               child: ClipRect(
+                clipper: const _BelowBase(),
                 child: Transform.translate(
                   offset: Offset(0, (1 - rise) * mh),
                   child: Transform.rotate(
@@ -357,4 +360,16 @@ class _Band extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_Band old) => old.left != left || old.right != right;
+}
+
+/// Clips away only what is below the bottom edge (the mascot's base line).
+class _BelowBase extends CustomClipper<Rect> {
+  const _BelowBase();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-size.width, -size.height, size.width * 2, size.height);
+
+  @override
+  bool shouldReclip(_BelowBase old) => false;
 }
