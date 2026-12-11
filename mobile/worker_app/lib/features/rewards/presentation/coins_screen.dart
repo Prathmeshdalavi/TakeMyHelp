@@ -130,7 +130,7 @@ class _CoinsScreenState extends ConsumerState<CoinsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'HerCare coins',
+                      'TakeMyHelp coins',
                       style: TextStyle(color: AppColors.white),
                     ),
                     CountUp(

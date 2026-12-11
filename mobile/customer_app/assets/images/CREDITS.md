@@ -6,7 +6,7 @@ Attribution is not required, but we keep it here out of respect for the
 photographers.
 
 Some photos show people. They are stock images used only to illustrate each
-service. They are not HerCare helpers, and the app must never present them as
+service. They are not TakeMyHelp helpers, and the app must never present them as
 real, named staff. Replace them with photos of your own verified helpers (with
 their written consent) before launch.
 

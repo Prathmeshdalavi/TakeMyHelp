@@ -60,7 +60,7 @@ class ReferTab extends ConsumerWidget {
                       Text(
                         demo
                             ? 'for every friend who joins and works'
-                            : 'Invite someone you know to work with HerCare',
+                            : 'Invite someone you know to work with TakeMyHelp',
                         style: const TextStyle(color: AppColors.textMuted),
                       ),
                       const SizedBox(height: 14),

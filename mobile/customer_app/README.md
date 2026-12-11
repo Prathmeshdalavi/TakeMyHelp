@@ -1,4 +1,4 @@
-# HerCare (customer app)
+# TakeMyHelp (customer app)
 
 ## Run
 
@@ -10,7 +10,7 @@ flutter test
 
 ## Backend
 
-`main()` connects the app to the HerCare API (`backend/` on the `backend-dev`
+`main()` connects the app to the TakeMyHelp API (`backend/` on the `backend-dev`
 branch; see its `docs/`). Widget tests leave `backendProvider` null and run on
 bundled demo data.
 

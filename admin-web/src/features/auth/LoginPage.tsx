@@ -54,7 +54,7 @@ export function LoginPage() {
     <main className="login">
       <Card className="login-card">
         <Typography.Title level={2} className="login-title">
-          HerCare Admin
+          TakeMyHelp Admin
         </Typography.Title>
         {endedBecause && (
           <Alert

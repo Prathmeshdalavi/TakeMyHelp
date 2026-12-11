@@ -235,10 +235,10 @@ class HomeTab extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        // No reward is promised unless HerCare has approved one.
+                        // No reward is promised unless TakeMyHelp has approved one.
                         ref.watch(backendProvider) == null
                             ? 'Bring a friend, earn together'
-                            : 'Bring a friend to HerCare',
+                            : 'Bring a friend to TakeMyHelp',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(

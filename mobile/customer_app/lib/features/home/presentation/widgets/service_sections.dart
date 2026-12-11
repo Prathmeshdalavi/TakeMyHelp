@@ -451,7 +451,7 @@ class BrandFooter extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'HerCare',
+            'TakeMyHelp',
             style: TextStyle(
               fontSize: 44,
               height: 1,

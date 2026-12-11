@@ -138,7 +138,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     );
     if (yes != true || !mounted) return;
     if (await guard(context, action) && mounted) {
-      toast(context, 'Reported to HerCare');
+      toast(context, 'Reported to TakeMyHelp');
     }
   }
 

@@ -110,8 +110,8 @@ class _SuccessScreenState extends ConsumerState<SuccessScreen> {
                   Text(
                     widget.args?.isNewUser == true &&
                             widget.args!.firstName.isNotEmpty
-                        ? 'Welcome to HerCare, ${widget.args!.firstName}'
-                        : 'Welcome to HerCare',
+                        ? 'Welcome to TakeMyHelp, ${widget.args!.firstName}'
+                        : 'Welcome to TakeMyHelp',
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,

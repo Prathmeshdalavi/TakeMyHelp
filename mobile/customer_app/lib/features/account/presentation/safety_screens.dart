@@ -172,7 +172,7 @@ class _EmergencyContactsState extends ConsumerState<EmergencyContactsScreen> {
               ),
               if (helpline.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text('HerCare safety line: $helpline'),
+                Text('TakeMyHelp safety line: $helpline'),
               ],
               const SizedBox(height: 14),
               for (final c in list)

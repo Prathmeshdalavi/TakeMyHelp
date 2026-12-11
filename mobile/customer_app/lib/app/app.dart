@@ -39,7 +39,7 @@ class CustomerApp extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(error.message)));
     });
     return MaterialApp.router(
-      title: 'HerCare',
+      title: 'TakeMyHelp',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       scaffoldMessengerKey: _messengerKey,
@@ -117,7 +117,7 @@ class _FreshState extends ConsumerState<_Fresh> {
           child: Padding(
             padding: EdgeInsets.all(32),
             child: Text(
-              'Please update HerCare to continue.',
+              'Please update TakeMyHelp to continue.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),

@@ -1,6 +1,6 @@
-# HerExpert (HerCare worker app)
+# HerExpert (TakeMyHelp worker app)
 
-The app HerCare experts use to go online, take jobs and see their pay.
+The app TakeMyHelp experts use to go online, take jobs and see their pay.
 Look for `TODO(...)` markers where maps, calling and sharing still plug in.
 
 ## Run
@@ -13,7 +13,7 @@ flutter test
 
 ## Backend
 
-`main()` connects the app to the HerCare API (`backend/` on the `backend-dev`
+`main()` connects the app to the TakeMyHelp API (`backend/` on the `backend-dev`
 branch; see its `docs/`). Widget tests leave `backendProvider` null and run on
 bundled demo data.
 

@@ -250,7 +250,7 @@ class _HeroSpec {
           tilt: -0.2,
           icon: Icons.check_rounded,
           title: 'Service completed',
-          subtitle: 'Thanks for choosing HerCare',
+          subtitle: 'Thanks for choosing TakeMyHelp',
         );
       case BookingStatus.cancelled:
         return const _HeroSpec(

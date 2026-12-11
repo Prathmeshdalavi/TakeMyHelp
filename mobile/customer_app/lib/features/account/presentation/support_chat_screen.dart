@@ -142,7 +142,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
               Container(
                 color: Colors.white,
                 child: const PremiumTopBar(
-                  title: 'HerCare support',
+                  title: 'TakeMyHelp support',
                   subtitle: 'We usually reply in a few minutes',
                 ),
               ),

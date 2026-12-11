@@ -160,7 +160,7 @@ class AccountTab extends ConsumerWidget {
                         ),
                         const SizedBox(height: 28),
                         const Text(
-                          'HerCare · version 0.1.0',
+                          'TakeMyHelp · version 0.1.0',
                           style: TextStyle(
                             fontSize: 12,
                             color: Color(0xFFBDBDBD),

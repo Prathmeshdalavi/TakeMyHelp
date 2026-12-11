@@ -87,7 +87,7 @@ void main() {
       await pumpFor(tester, 600);
       for (final claim in [
         '20% off',
-        'HERCARE20',
+        'TAKEMYHELP20',
         'Refer & earn ₹200',
         'save up to 25%',
         'Insured\nvisits',
@@ -204,7 +204,7 @@ void main() {
       );
       addTearDown(c.dispose);
       await pumpWhole(tester, c);
-      expect(find.text('We are making HerCare better'), findsOneWidget);
+      expect(find.text('We are making TakeMyHelp better'), findsOneWidget);
       expect(find.textContaining('1800-000-000'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });

@@ -56,7 +56,7 @@ class MaintenanceScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               const Text(
-                'We are making HerCare better',
+                'We are making TakeMyHelp better',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),

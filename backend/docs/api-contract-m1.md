@@ -1,4 +1,4 @@
-# HerCare API contract, milestone 1 (auth + users)
+# TakeMyHelp API contract, milestone 1 (auth + users)
 
 > Historical milestone notes. The current contract is [api-reference.md](api-reference.md).
 
