@@ -40,7 +40,8 @@ GoRouter buildRouter({String initialLocation = Routes.splash}) {
       ),
       GoRoute(
         path: Routes.login,
-        builder: (context, state) => const LoginScreen(),
+        pageBuilder: (context, state) =>
+            splashHandOver(state, const LoginScreen()),
       ),
       GoRoute(
         path: Routes.signup,
@@ -61,7 +62,8 @@ GoRouter buildRouter({String initialLocation = Routes.splash}) {
       ),
       GoRoute(
         path: Routes.home,
-        builder: (context, state) => const HomeShell(),
+        pageBuilder: (context, state) =>
+            splashHandOver(state, const HomeShell()),
       ),
       GoRoute(
         path: Routes.search,

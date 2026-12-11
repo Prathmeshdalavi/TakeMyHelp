@@ -8,17 +8,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/routes.dart';
 import '../data/session.dart';
+import 'widgets/brand_logo.dart';
 
-/// Total splash time, including the last [_fadeOut].
-const _total = 3.4;
-const _fadeOut = 0.3;
+/// When the splash hands over to the next screen, in seconds. The next
+/// screen's own transition (see [splashHandOver]) carries the logo across.
+const _handOver = 3.5;
 
-const _mascot = 'assets/images/brand_mascot.png';
-const _wordmark = 'assets/images/brand_wordmark.png';
-
-/// "Soft aurora" splash: warm blurred light drifts behind the logo, the logo
-/// floats in, and orange runs through the name from both ends until it lands
-/// on "my". Then on to home or login.
+/// Splash, in order:
+/// 1. warm light drifts in; the mascot peeks up from behind her base line
+///    and waves her thumbs-up, then the name fades in, all black;
+/// 2. orange runs through the name one letter at a time from both ends and
+///    lands on "my", which turns orange, pulses once and stays orange;
+/// 3. the mascot floats up and fades, then the next screen fades in while
+///    the name glides into place on it.
 ///
 /// Laid out on a 540 x 1170 design canvas scaled to the screen width.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -32,7 +34,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3400),
+    duration: const Duration(milliseconds: 3500),
   );
   Timer? _timer;
 
@@ -41,7 +43,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     final restored = ref.read(sessionProvider.notifier).restore();
     _c.forward();
-    _timer = Timer(const Duration(milliseconds: 3400), () async {
+    _timer = Timer(const Duration(milliseconds: 3500), () async {
       final signedIn = await restored;
       if (mounted) context.go(signedIn ? Routes.home : Routes.login);
     });
@@ -50,8 +52,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    precacheImage(const AssetImage(_mascot), context);
-    precacheImage(const AssetImage(_wordmark), context);
+    precacheImage(const AssetImage(BrandLogo.mascot), context);
+    precacheImage(const AssetImage(BrandLogo.wordmark), context);
   }
 
   @override
@@ -79,22 +81,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 builder: (context, _) {
                   // Seconds since the splash started. With reduced motion,
                   // everything sits still at its final state.
-                  final t = still ? 2.9 : _c.value * _total;
-                  final fade = still
-                      ? 1.0
-                      : 1 - _seg(t, _total - _fadeOut, _total);
-                  return Opacity(
-                    opacity: fade,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
+                  final t = still ? _handOver : _c.value * _handOver;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: still ? 1 : _seg(t, 0, 0.3),
                           child: RepaintBoundary(
                             child: _Aurora(t: still ? 0 : t, s: s, dy: dy),
                           ),
                         ),
-                        _LogoGroup(t: t, s: s, dy: dy),
-                      ],
-                    ),
+                      ),
+                      _LogoGroup(t: t, s: s, dy: dy),
+                    ],
                   );
                 },
               );
@@ -106,8 +105,36 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 }
 
+/// The page transition for screens the splash hands over to: a slow fade
+/// with the content settling up a little, so the logo can glide across.
+CustomTransitionPage<void> splashHandOver(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 1000),
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      transitionsBuilder: (context, animation, _, child) {
+        final a = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeInOutCubic,
+        );
+        return FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(a),
+            child: child,
+          ),
+        );
+      },
+    );
+
 double _seg(double t, double a, double b) =>
     ((t - a) / (b - a)).clamp(0.0, 1.0);
+
+double _smooth(double x) => x * x * (3 - 2 * x);
 
 /// Three soft blobs of warm light drifting behind everything.
 class _Aurora extends StatelessWidget {
@@ -171,7 +198,7 @@ class _Aurora extends StatelessWidget {
   }
 }
 
-/// Mascot and name: fade and rise in, then float gently.
+/// Mascot (peek-a-boo and wave), then the name under her.
 class _LogoGroup extends StatelessWidget {
   const _LogoGroup({required this.t, required this.s, required this.dy});
 
@@ -181,127 +208,140 @@ class _LogoGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Curves.easeOutCubic.transform(_seg(t, 0.3, 1.4));
-    final float = math.sin(t * 2.1) * 7 * p;
-    // Scale around the group's centre (design point 270, 550).
+    // Mascot: 300 design px wide, artwork 723 x 748.
+    final mw = 300 * s;
+    final mh = mw * 748 / 723;
+    final rise = Curves.easeOutBack.transform(_seg(t, 0.2, 1.0));
+    final w = _seg(t, 1.05, 1.75);
+    final wave = math.sin(w * math.pi * 3) * 5 * (1 - w) * math.pi / 180;
+    final float = math.sin(t * 2.1) * 5 * _seg(t, 0.9, 1.5) * s;
+
+    // Hand-over: the mascot floats up and fades so only the name remains.
+    final exit = Curves.easeInOutCubic.transform(_seg(t, 3.05, 3.5));
+    final q = Curves.easeOutCubic.transform(_seg(t, 0.9, 1.4));
+    final ww = 340 * s;
+
     return Positioned.fill(
-      child: Opacity(
-        opacity: p,
-        child: Transform.translate(
-          offset: Offset(0, ((1 - p) * 36 + float) * s),
-          child: Transform.scale(
-            scale: .93 + .07 * p,
-            alignment: Alignment(
-              0,
-              (550 * s + dy) / (1170 * s + 2 * dy) * 2 - 1,
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 120 * s,
-                  top: 365 * s + dy,
-                  width: 300 * s,
-                  child: Image.asset(
-                    _mascot,
-                    width: 300 * s,
-                    filterQuality: FilterQuality.high,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 120 * s,
+            top: 365 * s + dy + float - exit * 24 * s,
+            width: mw,
+            height: mh,
+            child: Opacity(
+              opacity: 1 - exit,
+              child: ClipRect(
+                child: Transform.translate(
+                  offset: Offset(0, (1 - rise) * mh),
+                  child: Transform.rotate(
+                    angle: wave,
+                    alignment: const Alignment(0, 0.9),
+                    child: Image.asset(
+                      BrandLogo.mascot,
+                      width: mw,
+                      height: mh,
+                      filterQuality: FilterQuality.high,
+                    ),
                   ),
                 ),
-                Positioned(
-                  left: 100 * s,
-                  top: 706 * s + dy,
-                  width: 340 * s,
-                  height: 340 * s * _Name.h / _Name.w,
-                  child: _Name(t: t, width: 340 * s),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+          Positioned(
+            left: 100 * s,
+            top: 706 * s + dy + float + (1 - q) * 18 * s,
+            width: ww,
+            height: ww * BrandLogo.wordmarkAspect,
+            child: Opacity(
+              opacity: q,
+              child: Hero(
+                tag: BrandLogo.wordmarkHeroTag,
+                child: _Name(t: t, width: ww),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// The wordmark, cut into letter groups so orange can run through them.
+/// The wordmark cut into letters so the colour can move through them.
 class _Name extends StatelessWidget {
   const _Name({required this.t, required this.width});
 
-  /// Wordmark image size in pixels.
-  static const w = 1066.0;
-  static const h = 200.0;
+  static const _orange = Color(0xFFFD5F03);
 
-  /// Centre of "my", where the two orange fronts meet.
-  static const _myCentre = 552.5;
+  /// Image width in pixels.
+  static const _w = 1066.0;
 
-  /// Letter groups: [start, end) in image pixels, and which front reaches
-  /// them (-1 left, 1 right, 0 for "my", which is orange already).
-  static const _chunks = [
-    (0.0, 209.0, -1), // Ta
-    (209.0, 417.0, -1), // ke
-    (688.0, 795.0, 1), // h
-    (795.0, 904.0, 1), // e
+  /// Outer letters [start, end) in image pixels, with the step at which the
+  /// orange reaches them (0 = first, from each end).
+  static const _letters = [
+    (0.0, 106.0, 0), // T
+    (106.0, 209.0, 1), // a
+    (209.0, 309.0, 2), // k
+    (309.0, 417.0, 3), // e
+    (688.0, 795.0, 3), // h
+    (795.0, 904.0, 2), // e
     (904.0, 946.0, 1), // l
-    (946.0, w, 1), // p
+    (946.0, _w, 0), // p
   ];
   static const _my = (417.0, 688.0);
+
+  /// When the first letters start, and the gap between steps.
+  static const _start = 1.5;
+  static const _step = 0.22;
 
   final double t;
   final double width;
 
   @override
   Widget build(BuildContext context) {
-    final k = width / w;
-    final e = Curves.easeInOutCubic.transform(_seg(t, 1.2, 2.5));
-    // Fronts start just outside each end, so every letter starts black.
-    final left = -_reach + e * (_myCentre + _reach);
-    final right = w + _reach - e * (w + _reach - _myCentre);
-    final pulse = 1 + 0.1 * math.sin(math.pi * _seg(t, 2.3, 2.8));
+    final k = width / _w;
 
-    Widget piece(double a, double b, {Color? tint}) {
-      final img = Image.asset(
-        _wordmark,
-        width: width,
-        filterQuality: FilterQuality.high,
-      );
-      return ClipRect(
-        clipper: _Band(a * k, b * k),
-        child: tint == null
-            ? img
-            : ColorFiltered(
-                colorFilter: ColorFilter.mode(tint, BlendMode.srcATop),
-                child: img,
-              ),
-      );
+    Widget piece(double a, double b, Color tint) => ClipRect(
+      clipper: _Band(a * k, b * k),
+      child: ColorFiltered(
+        colorFilter: ColorFilter.mode(tint, BlendMode.srcATop),
+        child: Image.asset(
+          BrandLogo.wordmark,
+          width: width,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+    );
+
+    // Each outer letter turns orange, holds a moment, and goes back to black.
+    double glow(int step) {
+      final s = _start + step * _step;
+      return _smooth(_seg(t, s, s + 0.25)) *
+          (1 - _smooth(_seg(t, s + 0.3, s + 0.7)));
     }
+
+    // "my" starts black and turns orange when the two waves meet.
+    final arrive = _smooth(
+      _seg(t, _start + 4 * _step, _start + 4 * _step + 0.35),
+    );
+    final pulse = 1 + 0.1 * math.sin(math.pi * _seg(t, 2.45, 2.95));
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        for (final (a, b, side) in _chunks)
-          piece(
-            a,
-            b,
-            tint: const Color(0xFFFF6A00).withValues(
-              alpha: _glow(((side < 0 ? left : right) - (a + b) / 2).abs()),
-            ),
-          ),
+        for (final (a, b, step) in _letters)
+          piece(a, b, _orange.withValues(alpha: glow(step))),
         Transform.scale(
           scale: pulse,
-          alignment: Alignment(_myCentre / w * 2 - 1, 0),
-          child: piece(_my.$1, _my.$2),
+          alignment: Alignment((_my.$1 + _my.$2) / _w - 1, 0.2),
+          child: piece(
+            _my.$1,
+            _my.$2,
+            Colors.black.withValues(alpha: 1 - arrive),
+          ),
         ),
       ],
     );
-  }
-
-  /// Orange amount for a letter [d] pixels from the front: full on the
-  /// front, fading smoothly to none [_reach] px away.
-  static const _reach = 170.0;
-
-  static double _glow(double d) {
-    final a = (1 - d / _reach).clamp(0.0, 1.0);
-    return a * a * (3 - 2 * a);
   }
 }
 
