@@ -68,5 +68,5 @@ and a production Android signing config.
 
 ## iPhone signing
 
-Bundle id `com.hercare.workerApp`. Do not commit your team id to
+Bundle id `com.takemyhelp.worker`. Do not commit your team id to
 `project.pbxproj`.
