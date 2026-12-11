@@ -1,4 +1,4 @@
-# HerExpert (TakeMyHelp worker app)
+# TakeMyHelp Partner (TakeMyHelp worker app)
 
 The app TakeMyHelp experts use to go online, take jobs and see their pay.
 Look for `TODO(...)` markers where maps, calling and sharing still plug in.

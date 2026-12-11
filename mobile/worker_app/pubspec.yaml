@@ -1,5 +1,5 @@
 name: worker_app
-description: "HerExpert: the TakeMyHelp worker app (demo)."
+description: "TakeMyHelp Partner: the TakeMyHelp worker app (demo)."
 publish_to: 'none'
 version: 0.1.0+1
 

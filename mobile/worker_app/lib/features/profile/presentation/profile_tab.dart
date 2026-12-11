@@ -399,7 +399,7 @@ class ProfileTab extends ConsumerWidget {
                 ),
                 const Center(
                   child: Text(
-                    'HerExpert $version (demo)',
+                    'TakeMyHelp Partner $version (demo)',
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),
