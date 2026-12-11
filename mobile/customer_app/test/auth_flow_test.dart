@@ -14,7 +14,7 @@ Future<void> _pumpFor(WidgetTester tester, int ms) async {
 Future<void> _toLogin(WidgetTester tester) async {
   await tester.pumpWidget(const ProviderScope(child: CustomerApp()));
   expect(find.bySemanticsLabel('TakeMyHelp'), findsOneWidget); // splash
-  await _pumpFor(tester, 2400);
+  await _pumpFor(tester, 3800);
 }
 
 /// Demo number the mock repository treats as already registered.
