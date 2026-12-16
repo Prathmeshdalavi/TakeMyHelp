@@ -19,10 +19,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
+// A refresh starts at the top, without the old position or a #section. The browser's own restoring is
+// switched off only for that load, so Back and Forward still return to where the reader was.
+const RELOAD_TO_TOP = `(function () {
+  var entry = performance.getEntriesByType('navigation')[0];
+  if (!entry || entry.type !== 'reload') return;
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  addEventListener('load', function () {
+    scrollTo({ top: 0, behavior: 'instant' });
+    setTimeout(function () { history.scrollRestoration = 'auto'; }, 0);
+  });
+})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={figtree.variable} data-scroll-behavior="smooth">
       <body className="flex min-h-screen flex-col">
+        <script dangerouslySetInnerHTML={{ __html: RELOAD_TO_TOP }} />
         <a href="#main" className="sr-only z-30 rounded-button bg-charcoal px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip to content
         </a>
