@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// HerCare brand colors. Use these instead of hard-coding hex values.
+/// TakeMyHelp brand colors. Use these instead of hard-coding hex values.
 abstract final class AppColors {
   static const lavender = Color(0xFFEA580C);
   static const softRose = Color(0xFFFF9F45);

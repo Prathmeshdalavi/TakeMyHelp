@@ -13,8 +13,8 @@ Future<void> _pumpFor(WidgetTester tester, int ms) async {
 
 Future<void> _toLogin(WidgetTester tester) async {
   await tester.pumpWidget(const ProviderScope(child: CustomerApp()));
-  expect(find.text('HerCare'), findsOneWidget); // splash
-  await _pumpFor(tester, 2400);
+  expect(find.bySemanticsLabel('TakeMyHelp'), findsOneWidget); // splash
+  await _pumpFor(tester, 5000);
 }
 
 /// Demo number the mock repository treats as already registered.
@@ -146,7 +146,7 @@ void main() {
     await _pumpFor(tester, 1500);
     expect(find.text("You're all set!"), findsOneWidget);
     await _pumpFor(tester, 100);
-    expect(find.text('Welcome to HerCare, Priya'), findsOneWidget);
+    expect(find.text('Welcome to TakeMyHelp, Priya'), findsOneWidget);
 
     await _pumpFor(tester, 3200);
     expect(find.text('Hi, Priya'), findsOneWidget);

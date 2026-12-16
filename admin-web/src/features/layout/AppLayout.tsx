@@ -43,7 +43,7 @@ export function AppLayout() {
     />
   );
 
-  const brand = <div className="brand">{collapsed && !mobile ? "HC" : "HerCare Admin"}</div>;
+  const brand = <div className="brand">{collapsed && !mobile ? "TMH" : "TakeMyHelp Admin"}</div>;
 
   return (
     <Layout className="shell">
@@ -56,7 +56,7 @@ export function AppLayout() {
           onClose={() => setDrawer(false)}
           placement="left"
           size={260}
-          title="HerCare Admin"
+          title="TakeMyHelp Admin"
           styles={{ body: { padding: 0 } }}
         >
           <nav aria-label="Main">{menu}</nav>

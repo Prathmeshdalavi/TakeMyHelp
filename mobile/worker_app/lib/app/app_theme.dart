@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// HerCare colours. Every colour in the app comes from here: screens and
+/// TakeMyHelp colours. Every colour in the app comes from here: screens and
 /// painters never hard-code hex values.
 abstract final class AppColors {
   // The eight brand tokens (docs/design-tokens.md).

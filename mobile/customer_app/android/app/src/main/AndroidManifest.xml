@@ -6,7 +6,7 @@
     <!-- No auto-backup: the sign-in tokens are sealed with a key that never leaves this phone, so a restored
          copy on another phone cannot be read (flutter_secure_storage: "Failed to unwrap key"). -->
     <application
-        android:label="HerCare"
+        android:label="TakeMyHelp"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher">

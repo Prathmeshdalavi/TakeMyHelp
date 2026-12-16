@@ -14,14 +14,30 @@ class BrandWordmark extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Text(
-    'HerExpert',
-    style: TextStyle(
-      fontSize: size,
-      height: 1,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -size * 0.03,
-      color: color,
-    ),
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        'TakeMyHelp',
+        style: TextStyle(
+          fontSize: size,
+          height: 1,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -size * 0.03,
+          color: color,
+        ),
+      ),
+      SizedBox(height: size * 0.12),
+      Text(
+        'PARTNER',
+        style: TextStyle(
+          fontSize: size * 0.36,
+          height: 1,
+          fontWeight: FontWeight.w700,
+          letterSpacing: size * 0.08,
+          color: color,
+        ),
+      ),
+    ],
   );
 }

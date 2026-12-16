@@ -8,7 +8,7 @@ import '../../../app/router/routes.dart';
 import '../../../shared/widgets/guard.dart';
 import '../data/auth_repository.dart';
 import '../domain/auth_args.dart';
-import 'widgets/brand_wordmark.dart';
+import 'widgets/brand_logo.dart';
 import 'widgets/hero_carousel.dart';
 
 /// Phone-number entry. One screen serves both login and sign up: the backend
@@ -79,7 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Column(
               children: [
-                const BrandWordmark(size: 48),
+                const BrandWordmarkImage(width: 230),
                 const SizedBox(height: 10),
                 const Text(
                   'Trusted Home Helpers',

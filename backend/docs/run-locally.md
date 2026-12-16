@@ -108,6 +108,6 @@ powershell -ExecutionPolicy Bypass -File scripts\test-isolated.ps1 -Port 5432 -U
 
 ## 5. Postman
 
-Import `backend/docs/postman/HerCare.postman_collection.json`. Run a `send-otp` request, copy the code into the
+Import `backend/docs/postman/TakeMyHelp.postman_collection.json`. Run a `send-otp` request, copy the code into the
 `otp` collection variable, then run the matching `verify-otp`. Start the backend with `ADMIN_PHONES` equal to
 the `adminPhone` variable.

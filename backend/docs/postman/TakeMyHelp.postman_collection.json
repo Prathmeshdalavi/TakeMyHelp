@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "HerCare backend",
+    "name": "TakeMyHelp backend",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Run \"send-otp\", copy the code from the backend console into the \"otp\" variable, then run the matching verify-otp. Tokens and ids are saved automatically. Start the backend with ADMIN_PHONES set to adminPhone. The webhook request needs a computed signature (see docs/api-reference.md)."
   },

@@ -170,7 +170,7 @@ class _EarlyPayoutScreenState extends ConsumerState<EarlyPayoutScreen> {
           Tip(
             Icons.shield_rounded,
             'Stay safe',
-            'HerCare will never ask for your PIN or OTP on a call.',
+            'TakeMyHelp will never ask for your PIN or OTP on a call.',
           ),
         ]),
       ],

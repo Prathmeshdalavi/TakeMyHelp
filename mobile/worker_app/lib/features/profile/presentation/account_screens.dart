@@ -113,7 +113,7 @@ class _VerificationState extends ConsumerState<VerificationScreen> {
   Widget _check(String title, bool done, [String? pending]) => AppRow(
     icon: done ? Icons.check_circle_rounded : Icons.hourglass_empty_rounded,
     title: title,
-    subtitle: done ? 'Done' : pending ?? 'Checked by the HerCare team',
+    subtitle: done ? 'Done' : pending ?? 'Checked by the TakeMyHelp team',
     color: done ? AppColors.success : AppColors.lavender,
     fill: done ? AppColors.successSoft : AppColors.softLavender,
   );
@@ -407,7 +407,7 @@ class _ContactsState extends ConsumerState<EmergencyContactsScreen> {
           'The app does not message or call them by itself.',
           style: TextStyle(color: AppColors.textMuted),
         ),
-        if (helpline.isNotEmpty) Text('HerCare safety line: $helpline'),
+        if (helpline.isNotEmpty) Text('TakeMyHelp safety line: $helpline'),
         const SizedBox(height: 12),
         ..._waitingOr(data, () => ref.invalidate(contactsProvider), (list) {
           return [

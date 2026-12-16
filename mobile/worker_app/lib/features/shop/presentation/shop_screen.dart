@@ -78,7 +78,7 @@ class ShopScreen extends ConsumerWidget {
     final ordered = ref.watch(ordersProvider);
     final catalog = ref.watch(shopCatalogProvider);
     return AppPage(
-      title: 'HerCare shop',
+      title: 'TakeMyHelp shop',
       children: [
         AppCard(
           gradient: const LinearGradient(

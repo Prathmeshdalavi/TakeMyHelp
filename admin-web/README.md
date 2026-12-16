@@ -1,4 +1,4 @@
-# HerCare Admin Dashboard
+# TakeMyHelp Admin Dashboard
 
 React + TypeScript, Vite, Ant Design, TanStack Query, Zustand, Axios, React Router, ECharts.
 

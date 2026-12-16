@@ -18,7 +18,7 @@ public class OpenApiConfig {
 	@Bean
 	OpenAPI apiDescription() {
 		return new OpenAPI()
-				.info(new Info().title("HerCare backend API").version("v1")
+				.info(new Info().title("TakeMyHelp backend API").version("v1")
 						.description("Responses use {success, data, error, timestamp}. Money is in rupees."))
 				.components(new Components().addSecuritySchemes("bearer",
 						new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))

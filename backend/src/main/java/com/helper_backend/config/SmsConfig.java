@@ -33,7 +33,7 @@ public class SmsConfig {
 	@Bean
 	@ConditionalOnProperty(name = "app.sms.provider", havingValue = "http")
 	SmsSender httpSmsSender(@Value("${app.sms.http.url}") URI url, @Value("${app.sms.http.token:}") String token,
-			@Value("${app.sms.http.otp-template:Your HerCare code is {code}}") String template,
+			@Value("${app.sms.http.otp-template:Your TakeMyHelp code is {code}}") String template,
 			ObjectMapper json, Environment env) {
 		if (env.acceptsProfiles(Profiles.of("prod")) && !"https".equalsIgnoreCase(url.getScheme())) {
 			throw new IllegalStateException("The SMS relay must use https in production");

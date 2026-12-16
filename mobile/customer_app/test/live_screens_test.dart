@@ -116,7 +116,7 @@ void main() {
         ),
       );
       // The splash restores the stored session and goes home.
-      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 5500));
       await settle();
       check('home');
 

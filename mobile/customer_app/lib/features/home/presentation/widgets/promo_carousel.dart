@@ -52,7 +52,7 @@ const _demoPromos = <_Promo>[
   _Promo(
     image: 'assets/images/banner_living.jpg',
     title: 'Your first booking,\n20% off',
-    subtitle: 'Use code HERCARE20',
+    subtitle: 'Use code TAKEMYHELP20',
     cta: 'Book now',
     alignment: Alignment(0, 0.1),
   ),

@@ -98,7 +98,7 @@ void main() {
       );
       addTearDown(c.dispose);
       await pumpWhole(tester, c);
-      expect(find.text('We are making HerCare better'), findsOneWidget);
+      expect(find.text('We are making TakeMyHelp better'), findsOneWidget);
       expect(find.textContaining('1800-000-000'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });

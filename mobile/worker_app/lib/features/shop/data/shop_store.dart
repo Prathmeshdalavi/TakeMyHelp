@@ -20,7 +20,7 @@ const shopItems = <ShopItem>[
     id: 'tunic',
     section: ShopSection.uniform,
     name: 'Uniform tunic',
-    about: 'Soft cotton in HerCare lavender.',
+    about: 'Soft cotton in TakeMyHelp lavender.',
     price: 320,
     art: ProductArt.tunic,
     soldOut: true,
