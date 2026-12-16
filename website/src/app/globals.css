@@ -322,7 +322,6 @@
     border-color: rgb(255 255 255 / 0.12);
     background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
     color: white;
-    backdrop-filter: blur(8px);
   }
 
   .lux-card-dark {
@@ -430,7 +429,30 @@
     box-shadow: 0 16px 32px -18px rgb(194 80 10 / 0.3);
   }
 
+  /* How far down the page, as a thin line under the header. */
+  .scroll-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-brand-button), var(--color-brand));
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  .tiles-stage[data-paused] * ,
+  .tiles-stage[data-paused] *::before,
+  .tiles-stage[data-paused] *::after {
+    animation-play-state: paused !important;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .scroll-progress {
+        animation: progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+
     .lux-card:hover {
       translate: 0 -6px;
     }
@@ -471,6 +493,12 @@
     .page-enter > :nth-child(3) {
       animation-delay: 180ms;
     }
+  }
+}
+
+@keyframes progress {
+  to {
+    scale: 1 1;
   }
 }
 

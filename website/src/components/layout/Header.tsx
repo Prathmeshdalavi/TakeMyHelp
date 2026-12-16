@@ -27,7 +27,8 @@ export function Header() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-charcoal/10 bg-white/85 shadow-[0_8px_24px_-20px_rgb(31_32_36/0.5)] backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-charcoal/10 bg-white/85 shadow-[0_8px_24px_-20px_rgb(31_32_36/0.5)] backdrop-blur-md">
+      <span aria-hidden="true" className="scroll-progress" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" onClick={close} className="text-2xl font-extrabold tracking-tight">
           Takemyhelp

@@ -1,14 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { AREAS_TEXT } from '../../content/site';
 import { ButtonLink } from '../ui/ButtonLink';
-import { Reveal } from '../ui/Reveal';
 import { ServiceTiles } from './ServiceTiles';
 
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="aurora">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-32">
-        <Reveal className="page-enter">
+        <div className="page-enter">
           <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
             Home help for <span className="text-gradient">busy households</span>
           </h1>
@@ -24,7 +23,7 @@ export function Hero() {
               Become a Partner
             </ButtonLink>
           </div>
-        </Reveal>
+        </div>
 
         {/* Temporary visual built from the service icons, until photography is approved. */}
         <ServiceTiles />

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Reveal } from './Reveal';
 
 const tones = { white: 'bg-white', mist: 'mist-glow', dark: 'aurora-dark on-dark' };
 
@@ -24,7 +23,7 @@ export function Section({
           {title}
         </h2>
         {intro && <p className={`mt-3 max-w-2xl text-lg ${tone === 'dark' ? 'text-white/80' : 'text-charcoal/75'}`}>{intro}</p>}
-        {children && <Reveal className="mt-8 lg:mt-10">{children}</Reveal>}
+        {children && <div className="mt-8 lg:mt-10">{children}</div>}
       </div>
     </section>
   );

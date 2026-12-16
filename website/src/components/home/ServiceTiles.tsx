@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, PointerEvent } from 'react';
+import { type CSSProperties, type PointerEvent, useEffect, useRef } from 'react';
 import { SERVICES } from '../../content/site';
 
 /** How far the panel leans towards the pointer, in degrees. */
@@ -12,6 +12,17 @@ const LEAN = 14;
  * reduced motion. Decorative only: the services are listed as text further down the page.
  */
 export function ServiceTiles() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // No point animating what has been scrolled away: it costs battery and makes scrolling less smooth.
+  useEffect(() => {
+    const stage = ref.current;
+    if (!stage || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => stage.toggleAttribute('data-paused', !entry.isIntersecting));
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
   function lean(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === 'touch') return;
     const stage = event.currentTarget;
@@ -33,7 +44,7 @@ export function ServiceTiles() {
   }
 
   return (
-    <div aria-hidden="true" className="tiles-stage" onPointerMove={lean} onPointerLeave={settle}>
+    <div ref={ref} aria-hidden="true" className="tiles-stage" onPointerMove={lean} onPointerLeave={settle}>
       <div className="tiles-lean">
         <ul className="tiles-panel grid grid-cols-3 gap-3 rounded-[2rem] bg-charcoal p-4 sm:p-6">
           {SERVICES.slice(0, 9).map(({ name, icon: Icon }, index) => {
