@@ -6,7 +6,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/services',
   'Home Cleaning and Cooking Services',
-  'Planned Takemyhelp services: home cleaning, cooking, laundry, ironing, babysitting and elderly care. Coming soon.',
+  'Planned Takemyhelp services: home cleaning, cooking, laundry, ironing, babysitting and elderly care.',
 );
 
 export default function ServicesPage() {

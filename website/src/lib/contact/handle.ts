@@ -47,7 +47,7 @@ export async function handleContact(
   allow = defaultLimiter,
 ): Promise<Response> {
   // Checked first: while the form is off the body is never read.
-  if (contactMode(env) === 'off') return reply(503, { error: 'Contact form coming soon.' });
+  if (contactMode(env) === 'off') return reply(503, { error: 'Contact form is not available yet.' });
 
   if (!sameOrigin(request)) return reply(403, { error: 'Request not allowed.' });
   if (!request.headers.get('content-type')?.startsWith('application/json')) {

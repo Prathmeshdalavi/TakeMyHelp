@@ -4,15 +4,15 @@ import {
 import type { Metadata } from 'next';
 import { Hero } from '../components/home/Hero';
 import { Accordion } from '../components/ui/Accordion';
-import { ComingSoon, Hinglish } from '../components/ui/Badge';
+import { Hinglish } from '../components/ui/Badge';
 import { IconCard } from '../components/ui/Card';
 import { Section } from '../components/ui/Section';
 import { Steps } from '../components/ui/Steps';
 import { AREAS_TEXT, COPY, CUSTOMER_STEPS, FAQS, LAUNCH_AREAS, PARTNER_STEPS, SERVICES, SITE_URL, serviceId } from '../content/site';
 
-const title = 'Maid Services in Mumbai, Navi Mumbai & Thane – Coming Soon | Takemyhelp';
+const title = 'Maid Services in Mumbai, Navi Mumbai & Thane | Takemyhelp';
 const description =
-  'Takemyhelp is coming soon: maid booking, home cleaning, cooking and everyday home help. Planned launch areas: Mumbai, Navi Mumbai and Thane.';
+  'Takemyhelp: maid booking, home cleaning, cooking and everyday home help. Planned launch areas: Mumbai, Navi Mumbai and Thane.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -100,7 +100,6 @@ export default function HomePage() {
             <li key={area} className="flex flex-col items-start gap-3 rounded-card border border-charcoal/10 bg-mist p-6">
               <MapPin aria-hidden="true" className="size-6 text-brand-button" />
               <h3 className="text-xl font-semibold">{area}</h3>
-              <ComingSoon />
             </li>
           ))}
         </ul>
@@ -111,16 +110,10 @@ export default function HomePage() {
           <div className="rounded-card bg-charcoal p-6 text-white">
             <h3 className="text-xl font-semibold">Customer app</h3>
             <p className="mt-2 text-white/80">For households booking home help.</p>
-            <p className="mt-4">
-              <ComingSoon label="Booking" onDark />
-            </p>
           </div>
           <section id="partner" aria-labelledby="partner-title" className="rounded-card border border-charcoal/10 bg-white p-6">
             <h3 id="partner-title" className="text-xl font-semibold">Become a partner</h3>
             <p className="mt-2 text-charcoal/75">For home-help professionals looking for work. Earnings are not guaranteed.</p>
-            <p className="mt-4">
-              <ComingSoon label="Partner registration" />
-            </p>
           </section>
         </div>
       </Section>

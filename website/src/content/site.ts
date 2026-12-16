@@ -7,7 +7,6 @@ export const SITE_URL = 'https://takemyhelp.com';
 
 /** Every launch, availability and pricing statement comes from here, so they stay consistent. */
 export const COPY = {
-  comingSoon: 'Coming Soon',
   // The disclaimer and pricing lines are approved Hinglish wording: change them only with approval.
   serviceDisclaimer: 'Services launch par area ke hisaab se alag ho sakti hain.',
   pricing: 'Pricing launch ke saath announce hogi.',
@@ -75,7 +74,7 @@ export const PARTNER_STEPS = [
 export type Faq = { question: string; answer: string };
 
 export const FAQS: readonly Faq[] = [
-  { question: 'Can I book a maid now?', answer: `Not yet. Takemyhelp is ${COPY.comingSoon.toLowerCase()}.` },
+  { question: 'Can I book a maid now?', answer: 'Not yet. Bookings are not open.' },
   { question: 'Which services are planned?', answer: `${SERVICES.map((s) => s.name).join(', ')}. ${COPY.serviceDisclaimer}` },
   { question: 'Which areas will you launch in?', answer: `Our planned launch areas are ${AREAS_TEXT}.` },
   { question: 'What will hourly pricing be?', answer: COPY.pricing },
@@ -84,7 +83,7 @@ export const FAQS: readonly Faq[] = [
   { question: 'Which payment methods will be accepted?', answer: COPY.toBeAnnounced },
   { question: 'What is the cancellation policy?', answer: COPY.toBeAnnounced },
   { question: 'How will refunds work?', answer: COPY.toBeAnnounced },
-  { question: 'How can I register as a worker?', answer: `Partner registration is ${COPY.comingSoon.toLowerCase()}.` },
+  { question: 'How can I register as a worker?', answer: 'Partner registration is not open yet.' },
   { question: 'How can I get support?', answer: COPY.toBeAnnounced },
   { question: 'When will the service be available?', answer: COPY.toBeAnnounced },
 ];

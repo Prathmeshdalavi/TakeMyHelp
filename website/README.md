@@ -4,7 +4,7 @@ Next.js, TypeScript, Tailwind. Node 22.12 or newer. See [LAUNCH-BLOCKERS.md](LAU
 
 ```bash
 npm ci
-npm run dev        # contact form off: "Contact form coming soon."
+npm run dev        # contact form off: "Contact form is not available yet."
 npm test
 npm run typecheck
 npm run build

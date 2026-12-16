@@ -1,6 +1,5 @@
 import { ArrowRight } from 'lucide-react';
 import { AREAS_TEXT, SERVICES } from '../../content/site';
-import { ComingSoon } from '../ui/Badge';
 import { ButtonLink } from '../ui/ButtonLink';
 import { Reveal } from '../ui/Reveal';
 
@@ -9,8 +8,7 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="bg-mist">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-24">
         <Reveal>
-          <ComingSoon />
-          <h1 id="hero-title" className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 id="hero-title" className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
             Home help for <span className="text-brand-button">busy households</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-charcoal/75">

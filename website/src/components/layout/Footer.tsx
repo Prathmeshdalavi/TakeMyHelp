@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { AREAS_TEXT, FOOTER_LINKS } from '../../content/site';
-import { ComingSoon } from '../ui/Badge';
 
 export function Footer() {
   return (
@@ -9,9 +8,6 @@ export function Footer() {
         <div>
           <p className="text-2xl font-extrabold tracking-tight">Takemyhelp</p>
           <p className="mt-2 text-white/75">Planned launch areas: {AREAS_TEXT}.</p>
-          <p className="mt-4">
-            <ComingSoon onDark />
-          </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-6 sm:justify-self-end">
           {FOOTER_LINKS.map((link) => (

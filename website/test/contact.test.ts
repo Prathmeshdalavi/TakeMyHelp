@@ -46,7 +46,7 @@ describe('delivery mode', () => {
       const request = post(valid);
       const response = await handleContact(request, env, allowAll);
       expect(response.status).toBe(503);
-      expect(await response.json()).toEqual({ error: 'Contact form coming soon.' });
+      expect(await response.json()).toEqual({ error: 'Contact form is not available yet.' });
       expect(request.bodyUsed).toBe(false);
     },
   );

@@ -1,5 +1,4 @@
 import { CalendarClock, ClipboardCheck, IndianRupee, ListChecks, UserRoundCheck, UserRoundPlus } from 'lucide-react';
-import { ComingSoon } from '../../components/ui/Badge';
 import { ButtonLink } from '../../components/ui/ButtonLink';
 import { IconCard } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -10,7 +9,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/become-a-partner',
   'Become a Home-Help Partner',
-  'Planned partner programme for home-help professionals. Registration is coming soon. Earnings are not guaranteed.',
+  'Planned partner programme for home-help professionals. Registration is not open yet. Earnings are not guaranteed.',
 );
 
 const TOPICS = [
@@ -38,8 +37,7 @@ export default function PartnerPage() {
         </ul>
       </Section>
       <Section id="register" title="Register as a partner" tone="mist">
-        <ComingSoon label="Partner registration" />
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/contact?type=partner">Partner enquiries</ButtonLink>
           <ButtonLink href="/worker-terms" variant="secondary">
             Read the draft Worker Terms

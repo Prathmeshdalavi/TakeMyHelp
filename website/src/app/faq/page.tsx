@@ -6,7 +6,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/faq',
   'Frequently Asked Questions',
-  'Questions about maid booking, services, areas, pricing and partner registration at Takemyhelp. Coming soon.',
+  'Questions about maid booking, services, areas, pricing and partner registration at Takemyhelp.',
 );
 
 export default function FaqPage() {

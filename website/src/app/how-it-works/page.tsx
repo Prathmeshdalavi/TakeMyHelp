@@ -7,7 +7,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/how-it-works',
   'How Maid Booking Will Work',
-  'The planned Takemyhelp journey for households and for home-help professionals. Coming soon.',
+  'The planned Takemyhelp journey for households and for home-help professionals.',
 );
 
 export default function HowItWorksPage() {

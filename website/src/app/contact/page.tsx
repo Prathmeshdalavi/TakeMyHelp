@@ -21,7 +21,7 @@ export default async function ContactPage({
       <p className="mt-2">For customer enquiries and partner registration.</p>
       {mode === 'off' ? (
         <p className="mt-8 rounded-xl border-l-4 border-brand bg-mist p-6 text-lg font-semibold">
-          Contact form coming soon.
+          Contact form is not available yet.
         </p>
       ) : (
         <ContactForm initialType={type === 'partner' ? 'partner' : 'customer'} />

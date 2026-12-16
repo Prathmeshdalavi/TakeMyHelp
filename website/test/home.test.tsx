@@ -21,9 +21,13 @@ describe('home page content', () => {
   });
 
   it('uses the approved wording', () => {
-    for (const line of [COPY.serviceDisclaimer, COPY.pricing, COPY.toBeAnnounced, COPY.comingSoon]) {
+    for (const line of [COPY.serviceDisclaimer, COPY.pricing, COPY.toBeAnnounced]) {
       expect(text).toContain(line);
     }
+  });
+
+  it('shows no Coming Soon tag', () => {
+    expect(text).not.toMatch(/coming soon/i);
   });
 
   it('leaves no unfilled template placeholder', () => {

@@ -7,7 +7,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms and Conditions"
-      intro="This draft is not final and is not yet in force. Takemyhelp is coming soon and bookings are not open."
+      intro="This draft is not final and is not yet in force. Bookings are not open yet."
       sections={[
         { heading: 'The service' },
         { heading: 'Accounts and eligibility' },
