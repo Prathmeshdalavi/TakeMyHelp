@@ -29,6 +29,10 @@ Required, no defaults: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OT
 - `STORAGE_DIR` must be a persistent volume. For more than one instance it must be shared, or `FileStore`
   replaced: write another `BlobStore` (it only ever receives encrypted bytes).
 
+- Request bodies other than file uploads are capped at 1 MB (`platform.http.max-body-bytes`); a larger one gets
+  413. Keep the proxy's own body limit (nginx `client_max_body_size`) at 6 MB or more so photo uploads pass,
+  and send HSTS from the proxy.
+
 Admin limits (defaults): `admin.rate.requests-per-minute=600`, `admin.rate.changes-per-minute=120`,
 `admin.rate.exports-per-minute=10`, and `admin.approval-hold=24h` (a login created or reset through the API
 cannot approve money or sensitive changes during that time).
@@ -70,18 +74,36 @@ No metrics endpoint or alerting service is configured; add one with the hosting 
 
 ## Backup and recovery
 
-Back up together: the database, `STORAGE_DIR`, and (separately, securely) `DATA_ENCRYPTION_KEY`.
+Back up the database and `STORAGE_DIR` together. Keep two secrets apart from the backups and from each
+other: `BACKUP_PASSPHRASE` (opens the backup) and `DATA_ENCRYPTION_KEY` (opens the uploads and the
+encrypted fields inside it). A restore needs both.
+
+`db-backup.ps1` writes `backups/<stamp>/` with:
+- `<db>.dump.gpg` and `storage.tar.gpg`: encrypted with GnuPG (AES-256, integrity protected). Nothing readable
+  is written to disk on the way.
+- `SHA256SUMS` and `manifest.json`: what the backup holds.
+
+It reads the whole backup back before reporting success. It needs `gpg` and `tar`, which ship with Git for Windows
+and Windows 10 or later.
 
 ```powershell
-$env:PGPASSWORD="<password>"; .\scripts\db-backup.ps1 -HostName <host> -User <user> -Database helper_app -StorageDir <dir>
+$env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
+.\scripts\db-backup.ps1 -HostName <host> -User <user> -Database helper_app -StorageDir <dir>
+.\scripts\db-backup-verify.ps1 -BackupDir backups\<stamp>
+.\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase helper_app_restored -StorageDir <new empty folder>
 ```
 
-```powershell
-.\scripts\db-restore.ps1 -DumpFile backups\<stamp>\helper_app.dump -NewDatabase helper_app_restored
-```
+- **Verify:** `db-backup-verify.ps1` checks the checksums, the passphrase and the integrity, and reads the dump
+  and archive to the end. It needs no database. Run it on a schedule and on the off-site copy.
+- **Restore:** checks all of that first. It only creates a new database and an empty storage folder.
+- **Switching over:** change `DB_URL` and `STORAGE_DIR`, and set the `DATA_ENCRYPTION_KEY` the data was sealed with.
+- **Wrong key:** the backend refuses to start when its keys do not match the stored data. The error names the
+  table and key id.
+- **Without the scripts:** `gpg --decrypt helper_app.dump.gpg > helper_app.dump` opens a backup on any machine.
+- **Older unencrypted backups:** `db-restore.ps1 -DumpFile <file>.dump` still restores them.
 
-Restore always goes into a new database; switch by changing `DB_URL`. Schedule daily dumps plus continuous
-WAL archiving (or a managed database with point-in-time recovery), and keep copies off the server.
+Schedule daily dumps plus continuous WAL archiving (or a managed database with point-in-time recovery),
+and keep copies off the server.
 
 ## Database connections (several instances, Cloud SQL)
 
