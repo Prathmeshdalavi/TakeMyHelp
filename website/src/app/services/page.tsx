@@ -15,13 +15,13 @@ export default function ServicesPage() {
       <PageHeader title="Planned home services">
         <Hinglish>{COPY.serviceDisclaimer}</Hinglish>
       </PageHeader>
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <ul className="grid gap-4 md:grid-cols-2">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+        <ul className="rise grid gap-5 md:grid-cols-2">
           {SERVICES.map(({ name, description, icon: Icon }) => (
             <li key={name}>
-              <section id={serviceId(name)} aria-labelledby={`${serviceId(name)}-title`} className="flex h-full gap-4 rounded-card border border-charcoal/10 p-6 shadow-card target:border-brand">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-button bg-brand/10">
-                  <Icon aria-hidden="true" className="size-6 text-brand-button" />
+              <section id={serviceId(name)} aria-labelledby={`${serviceId(name)}-title`} className="lux-card flex h-full gap-5 p-6 sm:p-7">
+                <span className="icon-chip size-14">
+                  <Icon aria-hidden="true" className="size-7" />
                 </span>
                 <div>
                   <h2 id={`${serviceId(name)}-title`} className="text-xl font-semibold">

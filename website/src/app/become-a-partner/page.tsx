@@ -26,7 +26,7 @@ export default function PartnerPage() {
     <>
       <PageHeader title="Become a partner">For home-help professionals looking for work. Partner registration is not open yet.</PageHeader>
       <Section id="what-to-expect" title="What to expect">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="rise grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOPICS.map(({ icon, title, text }) => (
             <li key={title}>
               <IconCard icon={icon} title={title}>

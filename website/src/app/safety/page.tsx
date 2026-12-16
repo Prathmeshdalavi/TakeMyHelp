@@ -28,7 +28,7 @@ export default function SafetyPage() {
         We are preparing our safety approach and support process. {COPY.toBeAnnounced}
       </PageHeader>
       <Section id="topics" title="What we will explain">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="rise grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOPICS.map(({ icon, title }) => (
             <li key={title}>
               <IconCard icon={icon} title={title}>

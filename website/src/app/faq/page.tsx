@@ -13,7 +13,7 @@ export default function FaqPage() {
   return (
     <>
       <PageHeader title="Frequently asked questions" />
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
         <Accordion items={FAQS} />
       </div>
     </>

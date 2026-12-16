@@ -44,7 +44,7 @@ export default function HomePage() {
       <Hero />
 
       <Section id="services" title="Planned home services" intro={<Hinglish>{COPY.serviceDisclaimer}</Hinglish>}>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="rise grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map(({ name, description, icon }) => (
             <li key={name}>
               <IconCard icon={icon} title={name} href={`/services#${serviceId(name)}`}>
@@ -59,14 +59,14 @@ export default function HomePage() {
       </Section>
 
       <Section id="how-it-works" title="How it will work" intro="This is the planned journey. Details may change before launch." tone="mist">
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rise grid gap-5 lg:grid-cols-2">
           <Steps title="For households" steps={CUSTOMER_STEPS} />
           <Steps title="For home-help professionals" steps={PARTNER_STEPS} />
         </div>
       </Section>
 
       <Section id="why" title="Why Takemyhelp">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="rise grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {REASONS.map(({ icon, title, text }) => (
             <li key={title}>
               <IconCard icon={icon} title={title}>
@@ -83,7 +83,7 @@ export default function HomePage() {
         intro={`We are preparing our safety approach and support process. ${COPY.toBeAnnounced}`}
         tone="dark"
       >
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="rise grid gap-4 md:grid-cols-3">
           {SAFETY.map(({ icon, title }) => (
             <li key={title}>
               <IconCard icon={icon} title={title}>
@@ -95,10 +95,12 @@ export default function HomePage() {
       </Section>
 
       <Section id="areas" title="Planned launch areas">
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="rise grid gap-4 sm:grid-cols-3">
           {LAUNCH_AREAS.map((area) => (
-            <li key={area} className="flex flex-col items-start gap-3 rounded-card border border-charcoal/10 bg-mist p-6">
-              <MapPin aria-hidden="true" className="size-6 text-brand-button" />
+            <li key={area} className="lux-card flex flex-col items-start gap-4 p-7">
+              <span className="icon-chip size-12">
+                <MapPin aria-hidden="true" className="size-6" />
+              </span>
               <h3 className="text-xl font-semibold">{area}</h3>
             </li>
           ))}
@@ -106,13 +108,13 @@ export default function HomePage() {
       </Section>
 
       <Section id="app" tone="mist" title="Get the apps" intro="The apps are not available to download yet.">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-card bg-charcoal p-6 text-white">
-            <h3 className="text-xl font-semibold">Customer app</h3>
+        <div className="rise grid gap-5 md:grid-cols-2">
+          <div className="lux-card-dark p-8">
+            <h3 className="text-2xl font-bold">Customer app</h3>
             <p className="mt-2 text-white/80">For households booking home help.</p>
           </div>
-          <section id="partner" aria-labelledby="partner-title" className="rounded-card border border-charcoal/10 bg-white p-6">
-            <h3 id="partner-title" className="text-xl font-semibold">Become a partner</h3>
+          <section id="partner" aria-labelledby="partner-title" className="lux-card p-8">
+            <h3 id="partner-title" className="text-2xl font-bold">Become a partner</h3>
             <p className="mt-2 text-charcoal/75">For home-help professionals looking for work. Earnings are not guaranteed.</p>
           </section>
         </div>

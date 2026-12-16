@@ -2,8 +2,8 @@ import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
 const styles = {
-  primary: 'bg-brand-button text-white hover:brightness-110',
-  secondary: 'border border-charcoal/25 bg-white text-charcoal hover:border-charcoal',
+  primary: 'btn-primary',
+  secondary: 'border border-charcoal/20 bg-white text-charcoal shadow-card hover:border-brand-button hover:text-brand-button',
 };
 
 export function ButtonLink({
@@ -14,7 +14,7 @@ export function ButtonLink({
   return (
     <Link
       {...props}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 font-semibold transition ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 font-semibold transition duration-300 motion-safe:hover:-translate-y-0.5 ${styles[variant]} ${className}`}
     />
   );
 }

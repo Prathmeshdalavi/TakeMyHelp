@@ -27,12 +27,12 @@ export default function AboutPage() {
 
       <Section id="purpose" title="Vision and mission">
         <DraftLabel kind="approval" />
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <div className="rounded-card border border-charcoal/10 p-6 shadow-card">
+        <div className="mt-5 rise grid gap-5 md:grid-cols-2">
+          <div className="lux-card p-7">
             <h3 className="text-xl font-semibold">Vision</h3>
             <p className="mt-2 text-charcoal/75">{VISION}</p>
           </div>
-          <div className="rounded-card border border-charcoal/10 p-6 shadow-card">
+          <div className="lux-card p-7">
             <h3 className="text-xl font-semibold">Mission</h3>
             <p className="mt-2 text-charcoal/75">{MISSION}</p>
           </div>
@@ -41,9 +41,9 @@ export default function AboutPage() {
 
       <Section id="values" title="Values" tone="mist">
         <DraftLabel kind="approval" />
-        <ul className="mt-5 grid gap-4 md:grid-cols-3">
+        <ul className="mt-5 rise grid gap-5 md:grid-cols-3">
           {VALUES.map(({ title, text }) => (
-            <li key={title} className="rounded-card border border-charcoal/10 bg-white p-6 shadow-card">
+            <li key={title} className="lux-card p-7">
               <h3 className="text-lg font-semibold">{title}</h3>
               <p className="mt-2 text-charcoal/75">{text}</p>
             </li>
@@ -52,7 +52,7 @@ export default function AboutPage() {
       </Section>
 
       <Section id="different" title="What we are planning differently">
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="rise grid gap-5 md:grid-cols-3">
           <li>
             <IconCard icon={Home} title="Many tasks, one place">
               Cleaning, cooking, laundry and care services are planned in one app.
@@ -73,11 +73,11 @@ export default function AboutPage() {
 
       <Section id="commitment" title="Customers and workers" tone="mist">
         <DraftLabel kind="approval" />
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <p className="rounded-card bg-white p-6 shadow-card">
+        <div className="mt-5 rise grid gap-5 md:grid-cols-2">
+          <p className="lux-card p-7">
             For customers, we intend to explain services, pricing and policies clearly before anyone books.
           </p>
-          <p className="rounded-card bg-white p-6 shadow-card">
+          <p className="lux-card p-7">
             For workers, we intend to explain the terms of work clearly before anyone registers. Earnings are not
             guaranteed.
           </p>

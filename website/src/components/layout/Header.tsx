@@ -27,7 +27,7 @@ export function Header() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-charcoal/10 bg-white">
+    <header className="sticky top-0 z-20 border-b border-charcoal/10 bg-white/85 shadow-[0_8px_24px_-20px_rgb(31_32_36/0.5)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" onClick={close} className="text-2xl font-extrabold tracking-tight">
           Takemyhelp
@@ -35,7 +35,7 @@ export function Header() {
 
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={current(link.href)} className="py-2 font-medium hover:text-brand-button aria-[current=page]:text-brand-button">
+            <Link key={link.href} href={link.href} aria-current={current(link.href)} className="nav-link py-2 font-medium transition-colors hover:text-brand-button aria-[current=page]:text-brand-button">
               {link.label}
             </Link>
           ))}

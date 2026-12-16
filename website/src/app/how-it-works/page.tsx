@@ -15,12 +15,12 @@ export default function HowItWorksPage() {
     <>
       <PageHeader title="How it will work">These are planned journeys. Details may change before launch.</PageHeader>
       <Section id="customers" title="Booking home help">
-        <div className="max-w-xl">
+        <div className="rise max-w-2xl">
           <Steps title="For households" steps={CUSTOMER_STEPS} />
         </div>
       </Section>
       <Section id="workers" title="Registering and accepting work" tone="mist">
-        <div className="max-w-xl">
+        <div className="rise max-w-2xl">
           <Steps title="For home-help professionals" steps={PARTNER_STEPS} />
         </div>
       </Section>
