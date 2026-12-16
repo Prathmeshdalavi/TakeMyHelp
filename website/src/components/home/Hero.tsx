@@ -1,11 +1,12 @@
 import { ArrowRight } from 'lucide-react';
-import { AREAS_TEXT, SERVICES } from '../../content/site';
+import { AREAS_TEXT } from '../../content/site';
 import { ButtonLink } from '../ui/ButtonLink';
 import { Reveal } from '../ui/Reveal';
+import { ServiceTiles } from './ServiceTiles';
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="bg-mist">
+    <section aria-labelledby="hero-title" className="overflow-x-clip bg-mist">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-24">
         <Reveal>
           <h1 id="hero-title" className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
@@ -26,16 +27,7 @@ export function Hero() {
         </Reveal>
 
         {/* Temporary visual built from the service icons, until photography is approved. */}
-        <ul aria-hidden="true" className="grid grid-cols-3 gap-3 rounded-[2rem] bg-charcoal p-4 sm:p-6">
-          {SERVICES.slice(0, 9).map(({ name, icon: Icon }, index) => (
-            <li
-              key={name}
-              className={`flex aspect-square items-center justify-center rounded-card ${index % 4 === 0 ? 'bg-brand text-charcoal' : 'bg-white/10 text-white'}`}
-            >
-              <Icon className="size-9 sm:size-11" strokeWidth={1.5} />
-            </li>
-          ))}
-        </ul>
+        <ServiceTiles />
       </div>
     </section>
   );
