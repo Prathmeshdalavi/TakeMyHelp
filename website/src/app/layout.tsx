@@ -19,11 +19,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
-// A refresh starts at the top, without the old position or a #section. The browser's own restoring is
-// switched off only for that load, so Back and Forward still return to where the reader was.
+// A refresh always lands at the top of the home page: from any other page it goes home, and on the home
+// page the old position and any #section are dropped. The browser's own restoring is switched off only
+// for that load, so Back and Forward still return to where the reader was.
 const RELOAD_TO_TOP = `(function () {
   var entry = performance.getEntriesByType('navigation')[0];
   if (!entry || entry.type !== 'reload') return;
+  if (location.pathname !== '/') { location.replace('/'); return; }
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   addEventListener('load', function () {
