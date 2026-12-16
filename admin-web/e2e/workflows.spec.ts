@@ -61,8 +61,14 @@ test("a money setting needs a second administrator, then takes effect and can be
 test("the price preview shows exactly what the pricing API returns", async ({ browser }) => {
   const finance = await as(browser, "FINANCE", "/pricing");
   const page = finance.page;
-  await page.getByRole("combobox", { name: "Service" }).click();
-  await page.getByTitle("Cleaning", { exact: true }).click();
+  const service = page.getByRole("combobox", { name: "Service" });
+  // Retried as a whole: on the CI runner the list was redrawn while the click was on its way and
+  // then waited for an option that did not come back. ArrowDown opens the list if it has closed.
+  await expect(async () => {
+    await service.press("ArrowDown");
+    await page.getByTitle("Cleaning", { exact: true }).click({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
+  await expect(page.locator(".ant-select-content").first()).toContainText("Cleaning");
   const reply = page.waitForResponse("**/api/v1/admin/pricing/preview");
   await page.getByRole("button", { name: "Calculate preview" }).click();
   const { data } = (await (await reply).json()) as { data: { current: Record<string, number> } };
