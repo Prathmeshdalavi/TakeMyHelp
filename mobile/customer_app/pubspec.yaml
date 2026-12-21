@@ -17,6 +17,9 @@ dependencies:
   intl: ^0.20.3
   geolocator: ^14.2.0
   image_picker: ^1.2.4
+  # Host side of the Maps contract. The Maps package itself is added later: docs/maps-integration-setup.md.
+  takemyhelp_maps_host:
+    path: ../packages/takemyhelp_maps_host
 
 dev_dependencies:
   flutter_test:
