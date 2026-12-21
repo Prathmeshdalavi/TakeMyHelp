@@ -4,7 +4,7 @@
 #   Encrypted backup from db-backup.ps1 (checksums are checked first; passphrase: $env:BACKUP_PASSPHRASE):
 #     db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase helper_app_restored -StorageDir <new empty folder>
 #   Older unencrypted dump:
-#     db-restore.ps1 -DumpFile backups\<stamp>\helper_app.dump -NewDatabase helper_app_restored
+#     db-restore.ps1 -DumpFile backups\<stamp>\takemyhelp.dump -NewDatabase helper_app_restored
 #
 # The restored backend also needs the DATA_ENCRYPTION_KEY the data was sealed with; it refuses to
 # start with any other key.
