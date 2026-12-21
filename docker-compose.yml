@@ -1,6 +1,9 @@
 # Local PostgreSQL:            docker compose up -d
 # PostgreSQL plus the backend: set SPRING_PROFILES_ACTIVE=dev (in .env), then
 #                              docker compose --profile app up -d --build
+# Fixed project name: volumes keep the same names even if the folder is renamed.
+name: helper_app
+
 services:
   postgres:
     # Another version (for example postgis/postgis:17-3.5) needs its own volume: add -p hercare-verify.
