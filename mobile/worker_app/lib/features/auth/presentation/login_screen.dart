@@ -68,7 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const BrandWordmark(),
                   const SizedBox(height: 6),
                   const Text(
-                    'Work with HerCare',
+                    'Work with TakeMyHelp',
                     style: TextStyle(fontSize: 15, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 20),

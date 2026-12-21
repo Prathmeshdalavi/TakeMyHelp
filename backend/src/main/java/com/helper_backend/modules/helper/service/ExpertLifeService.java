@@ -329,7 +329,7 @@ public class ExpertLifeService {
 		}
 		// Sent after this transaction commits (NotificationService.deliver).
 		db.update("INSERT INTO sms_outbox (created_by, phone_enc, message) VALUES (?, ?, ?)", expert,
-				crypto.encryptText(phone), "You are invited to join HerCare as an expert.");
+				crypto.encryptText(phone), "You are invited to join TakeMyHelp as an expert.");
 		return referrals(expert);
 	}
 

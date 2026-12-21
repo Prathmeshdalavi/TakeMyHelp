@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
 
-/// The HerCare API: unwraps the `{success, data, error}` envelope, turns
+/// The TakeMyHelp API: unwraps the `{success, data, error}` envelope, turns
 /// failures into [AppException] and refreshes the access token once on 401.
 class Backend {
   Backend(this._dio, this._tokens);

@@ -12,7 +12,7 @@ class BrandWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'HerCare',
+      'TakeMyHelp',
       style: TextStyle(
         fontSize: size,
         height: 1,

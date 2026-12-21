@@ -248,7 +248,7 @@ class WashingMachinePainter extends ScenePainter {
       );
       _text(
         canvas,
-        'HerCare',
+        'TakeMyHelp',
         dc.translate(0, 14),
         8,
         const Color(0xFF6D668F).withValues(alpha: 0.9),

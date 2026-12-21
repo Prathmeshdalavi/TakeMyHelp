@@ -7,7 +7,7 @@ import '../../app/app_theme.dart';
 /// All the drawn artwork in the app. Everything is painted from brand colours,
 /// so there are no image assets to license or ship.
 
-/// HerCare coin: a gold disc with a lavender heart. Spins on its vertical axis
+/// TakeMyHelp coin: a gold disc with a lavender heart. Spins on its vertical axis
 /// as [turn] goes from 0 to 1.
 class CoinIcon extends StatelessWidget {
   const CoinIcon({super.key, this.size = 20, this.turn = 0});

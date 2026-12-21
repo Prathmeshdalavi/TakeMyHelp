@@ -49,7 +49,7 @@ List<Widget> visitActionRows(BuildContext context, Booking b) {
       ListRow(
         icon: Icons.shield_outlined,
         title: 'I don’t feel safe',
-        subtitle: 'Alert the HerCare safety desk',
+        subtitle: 'Alert the TakeMyHelp safety desk',
         onTap: () => _confirmUnsafe(context, b),
       ),
     if (b.serverStatus == 'ASSIGNED' && !onSite)

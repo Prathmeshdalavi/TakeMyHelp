@@ -39,7 +39,7 @@ class WorkerApp extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(error.message)));
     });
     return MaterialApp.router(
-      title: 'HerExpert',
+      title: 'TakeMyHelp Partner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       scaffoldMessengerKey: _messengerKey,
@@ -117,7 +117,7 @@ class _FreshState extends ConsumerState<_Fresh> {
           child: Padding(
             padding: EdgeInsets.all(32),
             child: Text(
-              'Please update HerExpert to continue.',
+              'Please update TakeMyHelp Partner to continue.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),

@@ -37,7 +37,7 @@ Future<void> showSosSheet(BuildContext context) => showAppSheet<void>(
         ),
         const SizedBox(height: 4),
         Text(
-          backend == null ? 'Demo only: nothing is sent or dialled yet.' : 'Choosing an option records an alert for the HerCare safety desk. The app does not dial or message anyone yet, so call 112 yourself if you are in danger.',
+          backend == null ? 'Demo only: nothing is sent or dialled yet.' : 'Choosing an option records an alert for the TakeMyHelp safety desk. The app does not dial or message anyone yet, so call 112 yourself if you are in danger.',
           style: const TextStyle(color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),
@@ -50,7 +50,7 @@ Future<void> showSosSheet(BuildContext context) => showAppSheet<void>(
         ),
         AppRow(
           icon: Icons.support_agent_rounded,
-          title: 'Call HerCare safety desk',
+          title: 'Call TakeMyHelp safety desk',
           color: AppColors.danger,
           fill: AppColors.dangerSoft,
           onTap: () => act(

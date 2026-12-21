@@ -3,7 +3,7 @@
 For the Flutter developer. No frontend file was changed by the backend work; everything the apps need to
 change is listed here. Exact request and response bodies, auth and error codes for every endpoint are in
 [api-reference.md](api-reference.md) (captured from the running server), with
-[openapi.json](openapi.json) and a [Postman collection](postman/HerCare.postman_collection.json).
+[openapi.json](openapi.json) and a [Postman collection](postman/TakeMyHelp.postman_collection.json).
 
 ## 1. Needed once, in both apps
 

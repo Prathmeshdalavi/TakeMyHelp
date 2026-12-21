@@ -1,4 +1,4 @@
-package com.hercare.customer_app
+package com.takemyhelp.worker
 
 import io.flutter.embedding.android.FlutterActivity
 

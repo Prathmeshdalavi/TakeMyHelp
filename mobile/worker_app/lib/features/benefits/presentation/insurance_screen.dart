@@ -38,11 +38,11 @@ class InsuranceScreen extends ConsumerWidget {
     final policy =
         issued?.number ?? (_health ? 'HC-HLT-204518' : 'HC-ACC-908231');
     final till = issued?.validTill;
-    final plan = issued?.plan ?? 'HerCare Family';
+    final plan = issued?.plan ?? 'TakeMyHelp Family';
     final validTill = till == null
         ? '31 Mar 2027'
         : '${shortDate(till)} ${till.year}';
-    final name = session.name.isEmpty ? 'HerCare expert' : session.name;
+    final name = session.name.isEmpty ? 'TakeMyHelp expert' : session.name;
 
     return AppPage(
       title: _health ? 'Health insurance' : 'Accident insurance',
@@ -128,7 +128,7 @@ class InsuranceScreen extends ConsumerWidget {
               // TODO(benefits): open the share sheet.
               Clipboard.setData(
                 ClipboardData(
-                  text: '$name, HerCare policy $policy, cover ${rupees(cover)}',
+                  text: '$name, TakeMyHelp policy $policy, cover ${rupees(cover)}',
                 ),
               );
               toast(context, 'Policy details copied. Paste them to share.');

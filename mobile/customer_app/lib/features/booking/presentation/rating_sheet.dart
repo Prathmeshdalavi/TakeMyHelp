@@ -380,7 +380,7 @@ class _InviteSheet extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () {
                     Clipboard.setData(
-                      const ClipboardData(text: 'https://hercare.app/invite'),
+                      const ClipboardData(text: 'https://takemyhelp.com/invite'),
                     );
                     Navigator.of(context).pop();
                     comingSoon(context, 'Sharing');
@@ -464,7 +464,7 @@ class _PhonePair extends StatelessWidget {
                 Icon(Icons.favorite_rounded, color: ink, size: 28),
                 const SizedBox(height: 6),
                 Text(
-                  'HerCare',
+                  'TakeMyHelp',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

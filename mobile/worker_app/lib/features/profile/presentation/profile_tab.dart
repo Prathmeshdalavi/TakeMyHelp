@@ -73,7 +73,7 @@ class ProfileTab extends ConsumerWidget {
                               children: [
                                 Text(
                                   session.name.isEmpty
-                                      ? 'HerCare expert'
+                                      ? 'TakeMyHelp expert'
                                       : session.name,
                                   style: const TextStyle(
                                     fontSize: 20,
@@ -188,7 +188,7 @@ class ProfileTab extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Grow with HerCare',
+                              'Grow with TakeMyHelp',
                               style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             Text(
@@ -293,7 +293,7 @@ class ProfileTab extends ConsumerWidget {
                       'Health insurance',
                       Routes.insuranceFor('health'),
                     ),
-                    row(Icons.storefront_rounded, 'HerCare shop', Routes.store),
+                    row(Icons.storefront_rounded, 'TakeMyHelp shop', Routes.store),
                     row(Icons.toll_rounded, 'My coins', Routes.coins),
                   ],
                 ),
@@ -399,7 +399,7 @@ class ProfileTab extends ConsumerWidget {
                 ),
                 const Center(
                   child: Text(
-                    'HerExpert $version (demo)',
+                    'TakeMyHelp Partner $version (demo)',
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),

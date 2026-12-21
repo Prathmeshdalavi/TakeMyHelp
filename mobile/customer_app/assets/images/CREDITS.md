@@ -6,7 +6,7 @@ Attribution is not required, but we keep it here out of respect for the
 photographers.
 
 Some photos show people. They are stock images used only to illustrate each
-service. They are not HerCare helpers, and the app must never present them as
+service. They are not TakeMyHelp helpers, and the app must never present them as
 real, named staff. Replace them with photos of your own verified helpers (with
 their written consent) before launch.
 
@@ -30,3 +30,7 @@ their written consent) before launch.
 
 Images were downloaded at 800-900 px wide with Pexels' own compression.
 When swapping in real photography later, replace the files and update this table.
+
+## Brand
+
+`brand_mascot.png` and `brand_wordmark.png` are cut from the TakeMyHelp logo supplied by the owner (December 2026).
