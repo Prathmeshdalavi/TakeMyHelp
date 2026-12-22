@@ -1,0 +1,517 @@
+@import 'tailwindcss';
+
+/* Design tokens. Bright orange is for icons, accents and dark backgrounds only: it is too light for
+   small text on white. Buttons and orange text use brand-button. */
+@theme {
+  --color-brand: #f26a1b;
+  --color-brand-button: #c2500a;
+  --color-charcoal: #1f2024;
+  --color-mist: #f5f5f6;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --radius-button: 0.75rem;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(31 32 36 / 0.06), 0 8px 24px rgb(31 32 36 / 0.06);
+}
+
+@layer base {
+  body {
+    @apply bg-white text-charcoal antialiased;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Hero service tiles (components/home/ServiceTiles.tsx). Only transform and opacity animate. */
+@layer components {
+  .tiles-stage {
+    perspective: 1100px;
+  }
+
+  .tiles-lean,
+  .tiles-panel,
+  .tile-slot,
+  .tile {
+    transform-style: preserve-3d;
+  }
+
+  .tiles-panel {
+    position: relative;
+    box-shadow:
+      0 40px 60px -30px rgb(31 32 36 / 0.55),
+      0 18px 36px -18px rgb(242 106 27 / 0.35);
+  }
+
+  /* The tiles stay in front of the panel: at the same depth or behind it, the panel would hide them. */
+  .tile {
+    position: relative;
+    transform: translateZ(10px);
+  }
+
+  .tile-shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateZ(1px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tiles-lean {
+      transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+      transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .tiles-stage[data-pointer] .tiles-lean {
+      transition-duration: 120ms;
+    }
+
+    .tiles-panel {
+      animation: tiles-float 9s ease-in-out infinite;
+    }
+
+    /* A soft light that follows the pointer across the panel. */
+    .tiles-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 0%),
+        rgb(255 255 255 / 0.16),
+        transparent 55%
+      );
+      transform: translateZ(70px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 400ms;
+    }
+
+    .tiles-stage[data-pointer] .tiles-panel::after {
+      opacity: 1;
+    }
+
+    .tile-slot {
+      animation: tile-arrive 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(var(--step) * 110ms + var(--index) * 25ms);
+    }
+
+    .tile {
+      animation: tile-wave 6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+      animation-delay: calc(1.8s + var(--step) * 180ms);
+      transition:
+        translate 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        scale 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .tile-slot:hover .tile {
+      translate: 0 0 44px;
+      scale: 1.06;
+    }
+
+    .tile-accent::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 34px 2px rgb(242 106 27 / 0.65);
+      transform: translateZ(-1px);
+      animation: tile-glow 3s ease-in-out infinite;
+      animation-delay: calc(var(--step) * 200ms);
+    }
+
+    .tile-shine::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%);
+      transform: translateX(-100%);
+      animation: tile-shine 6s ease-in-out infinite;
+      animation-delay: calc(1.95s + var(--step) * 180ms);
+    }
+
+    .tile-icon {
+      transform: translateZ(26px);
+    }
+  }
+}
+
+@keyframes tiles-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(7deg) rotateY(-10deg);
+  }
+  50% {
+    transform: translateY(-14px) rotateX(-4deg) rotateY(9deg);
+  }
+}
+
+@keyframes tile-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 70px, 340px) rotateX(55deg) rotateY(-70deg);
+  }
+}
+
+@keyframes tile-wave {
+  0%,
+  34%,
+  100% {
+    transform: translateZ(10px) rotateX(0) rotateY(0);
+  }
+  12% {
+    transform: translateZ(52px) rotateX(-11deg) rotateY(13deg);
+  }
+  23% {
+    transform: translateZ(8px) rotateX(2deg) rotateY(-2deg);
+  }
+}
+
+@keyframes tile-glow {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tile-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  22%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Premium surface system: shared by every page. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(242 106 27 / 0.28);
+  }
+}
+
+@layer components {
+  /* Page backgrounds: soft brand light over a faint dot grid. */
+  .aurora,
+  .aurora-dark {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .aurora {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(242 106 27 / 0.16), transparent 60%),
+      radial-gradient(40rem 26rem at -5% 110%, rgb(242 106 27 / 0.1), transparent 60%),
+      linear-gradient(180deg, #fafafa, var(--color-mist));
+  }
+
+  .aurora-dark {
+    color: white;
+    background:
+      radial-gradient(48rem 24rem at 90% -20%, rgb(242 106 27 / 0.34), transparent 60%),
+      radial-gradient(36rem 22rem at -10% 120%, rgb(242 106 27 / 0.18), transparent 60%),
+      var(--color-charcoal);
+  }
+
+  .aurora::before,
+  .aurora-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(31 32 36 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at top right, black, transparent 70%);
+  }
+
+  .aurora-dark::before {
+    background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1px);
+  }
+
+  .mist-glow {
+    background:
+      radial-gradient(44rem 22rem at 100% 0%, rgb(242 106 27 / 0.07), transparent 65%),
+      var(--color-mist);
+  }
+
+  /* The short brand bar above a section heading. */
+  .accent-bar {
+    display: block;
+    width: 3rem;
+    height: 0.3rem;
+    margin-bottom: 1rem;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--color-brand-button), var(--color-brand) 60%, rgb(242 106 27 / 0.2));
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #a84408, var(--color-brand-button) 45%, #dc5c0c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lux-card {
+    position: relative;
+    border: 1px solid rgb(31 32 36 / 0.08);
+    border-radius: 1.25rem;
+    background: linear-gradient(180deg, #fff, #fdfcfb);
+    color: var(--color-charcoal);
+    box-shadow:
+      0 1px 2px rgb(31 32 36 / 0.05),
+      0 12px 32px -12px rgb(31 32 36 / 0.12);
+    transition:
+      translate 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 300ms,
+      border-color 300ms;
+  }
+
+  /* A brand line that draws itself along the top edge. */
+  .lux-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px 1.25rem auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-brand), transparent);
+    opacity: 0;
+    scale: 0.3 1;
+    transition:
+      opacity 300ms,
+      scale 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .lux-card:hover {
+    border-color: rgb(242 106 27 / 0.35);
+    box-shadow:
+      0 2px 4px rgb(31 32 36 / 0.05),
+      0 28px 48px -18px rgb(194 80 10 / 0.28);
+  }
+
+  .lux-card:hover::before {
+    opacity: 1;
+    scale: 1 1;
+  }
+
+  .lux-card:target {
+    border-color: var(--color-brand);
+  }
+
+  .on-dark .lux-card {
+    border-color: rgb(255 255 255 / 0.12);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+    color: white;
+  }
+
+  .lux-card-dark {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.25rem;
+    background:
+      radial-gradient(26rem 14rem at 100% 0%, rgb(242 106 27 / 0.35), transparent 60%),
+      var(--color-charcoal);
+    color: white;
+    box-shadow: 0 24px 48px -20px rgb(31 32 36 / 0.45);
+  }
+
+  .icon-chip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.9rem;
+    color: var(--color-brand-button);
+    background: linear-gradient(145deg, rgb(242 106 27 / 0.2), rgb(242 106 27 / 0.07));
+    box-shadow: inset 0 0 0 1px rgb(242 106 27 / 0.18);
+    transition:
+      background 300ms,
+      color 300ms,
+      rotate 300ms,
+      scale 300ms;
+  }
+
+  /* White on brand-button and darker only, so the label keeps its contrast. */
+  .lux-card:hover .icon-chip {
+    color: white;
+    background: linear-gradient(145deg, var(--color-brand-button), #9a3f08);
+    rotate: -6deg;
+    scale: 1.08;
+  }
+
+  .on-dark .icon-chip {
+    color: var(--color-brand);
+  }
+
+  .on-dark .lux-card:hover .icon-chip {
+    color: white;
+  }
+
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(135deg, var(--color-brand-button), #a84408);
+    box-shadow: 0 10px 24px -10px rgb(194 80 10 / 0.7);
+  }
+
+  /* A sheen that crosses the button on hover. */
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+    translate: -100% 0;
+    transition: translate 600ms ease;
+    pointer-events: none;
+  }
+
+  .btn-primary:hover::after {
+    translate: 100% 0;
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 16px 32px -10px rgb(194 80 10 / 0.75);
+  }
+
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand);
+    scale: 0 1;
+    transition: scale 250ms ease;
+  }
+
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    scale: 1 1;
+  }
+
+  .faq-item {
+    border: 1px solid rgb(31 32 36 / 0.08);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 6px 20px -14px rgb(31 32 36 / 0.25);
+    transition:
+      border-color 250ms,
+      box-shadow 250ms;
+  }
+
+  .faq-item:hover,
+  .faq-item[open] {
+    border-color: rgb(242 106 27 / 0.4);
+    box-shadow: 0 16px 32px -18px rgb(194 80 10 / 0.3);
+  }
+
+  /* How far down the page, as a thin line under the header. */
+  .scroll-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-brand-button), var(--color-brand));
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  .tiles-stage[data-paused] * ,
+  .tiles-stage[data-paused] *::before,
+  .tiles-stage[data-paused] *::after {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .scroll-progress {
+        animation: progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+
+    .lux-card:hover {
+      translate: 0 -6px;
+    }
+
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 300ms ease,
+        content-visibility 300ms allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+    }
+
+    /* Items rise into place as they scroll into view, where the browser supports it. */
+    @supports (animation-timeline: view()) {
+      .rise > * {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+    }
+
+    .page-enter > * {
+      animation: enter 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .page-enter > :nth-child(2) {
+      animation-delay: 90ms;
+    }
+
+    .page-enter > :nth-child(3) {
+      animation-delay: 180ms;
+    }
+  }
+}
+
+@keyframes progress {
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.96);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
