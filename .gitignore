@@ -29,3 +29,4 @@ backups/
 /mobile/android/
 /mobile/build/
 /mobile/ios/
+mobile/customer_app/env/local.json

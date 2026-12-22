@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "http://10.0.2.2:8080/api/v1",
+  "MSG91_WIDGET_ID": "paste-widget-id",
+  "MSG91_WIDGET_TOKEN": "paste-widget-token",
+  "MSG91_TEST_ONLY": "true"
+}

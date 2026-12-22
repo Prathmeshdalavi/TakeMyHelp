@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/network/backend.dart';
 
 /// Talks to the auth endpoints that need no session.
@@ -15,7 +16,7 @@ class AuthRepository {
   /// name on it, so [name] is only known in demo mode.
   Future<({bool registered, String? name})> lookup(String phone) async {
     final backend = _backend;
-    if (backend == null) {
+    if (backend == null || (AppConfig.msg91TestOnly && !AppConfig.isProd)) {
       await Future<void>.delayed(const Duration(milliseconds: 600));
       final name = _demoUsers[phone];
       return (registered: name != null, name: name);

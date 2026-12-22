@@ -65,12 +65,24 @@ public class AuthService {
 	 */
 	@Transactional(noRollbackFor = ApiException.class)
 	public AuthResponse verifyOtp(VerifyOtpRequest req, String clientIp) {
-		limiter.hit("ver-ip", clientIp, 60, HOUR);
-		limiter.hit("ver-phone", req.phone(), 15, HOUR);
+		limitVerify(req.phone(), clientIp);
 
 		String phone = PhoneNumbers.toE164(req.phone());
 		OtpChallenge challenge = otp.verifyCode(phone, req.otp());
 
+		AuthResponse response = signIn(phone, req.name(), req.email());
+		otp.consume(challenge);
+		return response;
+	}
+
+	public void limitVerify(String phone, String clientIp) {
+		limiter.hit("ver-ip", clientIp, 60, HOUR);
+		limiter.hit("ver-phone", phone, 15, HOUR);
+	}
+
+	/** Signs in, or signs up, a number whose OTP has already been checked. */
+	@Transactional
+	public AuthResponse signIn(String phone, String rawName, String rawEmail) {
 		Optional<User> existing = users.findByPhone(phone);
 		User user;
 		boolean isNew;
@@ -82,17 +94,16 @@ public class AuthService {
 			isNew = false;
 			if (user.getFullName() == null) {
 				// First created by the expert app: the customer still has to give a name.
-				user = users.completeName(user.getId(), cleanName(req.name()), cleanEmail(req.email()));
+				user = users.completeName(user.getId(), cleanName(rawName), cleanEmail(rawEmail));
 				isNew = true;
 			}
 		} else {
-			String name = cleanName(req.name());
-			String email = cleanEmail(req.email());
+			String name = cleanName(rawName);
+			String email = cleanEmail(rawEmail);
 			user = users.createCustomer(phone, name, email, clock.instant());
 			isNew = true;
 		}
 
-		otp.consume(challenge);
 		TokenPair pair = tokens.issue(user);
 		return new AuthResponse(pair.accessToken(), pair.refreshToken(), "Bearer", pair.expiresInSeconds(),
 				isNew, users.toResponse(user));

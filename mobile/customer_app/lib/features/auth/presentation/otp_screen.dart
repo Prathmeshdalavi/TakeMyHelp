@@ -7,16 +7,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
 import '../../../app/router/routes.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/backend.dart';
 import '../data/auth_repository.dart';
+import '../data/msg91_widget.dart';
 import '../data/session.dart';
 import '../domain/auth_args.dart';
 import '../../../shared/widgets/auth_backdrop.dart';
 import 'widgets/brand_wordmark.dart';
 import '../../../shared/widgets/glow_badge.dart';
 
-const _otpLength = 4;
+// MSG91's widget sends 6 digits; the demo and backend codes have 4.
+final _otpLength = AppConfig.msg91Enabled ? 6 : 4;
 const _resendSeconds = 15;
 
 class OtpScreen extends ConsumerStatefulWidget {
@@ -36,6 +39,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   bool _verifying = false;
   String? _error;
 
+  /// MSG91's request id for the code that was sent (widget mode only).
+  String? _reqId;
+
   String get _pretty =>
       '+91 ${widget.args.phone.substring(0, 5)} ${widget.args.phone.substring(5)}';
 
@@ -49,7 +55,17 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   Future<void> _sendCode() async {
     try {
-      await ref.read(authRepositoryProvider).sendOtp(widget.args.phone);
+      if (AppConfig.msg91Enabled) {
+        final widgetApi = ref.read(msg91WidgetProvider);
+        final reqId = _reqId;
+        if (reqId == null) {
+          _reqId = await widgetApi.send(widget.args.phone);
+        } else {
+          await widgetApi.retry(reqId);
+        }
+      } else {
+        await ref.read(authRepositoryProvider).sendOtp(widget.args.phone);
+      }
     } on AppException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
@@ -77,7 +93,30 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     FocusScope.of(context).unfocus();
     var args = widget.args;
     String? failure;
-    if (ref.read(backendProvider) == null) {
+    if (AppConfig.msg91Enabled) {
+      try {
+        final reqId = _reqId;
+        if (reqId == null) {
+          throw const AppException('OTP_EXPIRED', 'Please request a new OTP.');
+        }
+        final token = await ref
+            .read(msg91WidgetProvider)
+            .verify(reqId, _controller.text);
+        final name = await ref
+            .read(sessionProvider.notifier)
+            .verifyWidget(args, token);
+        args = AuthArgs(
+          phone: args.phone,
+          name: name,
+          email: args.email,
+          isNewUser: args.isNewUser,
+        );
+      } on AppException catch (e) {
+        failure = e.code == 'OTP_INVALID'
+            ? 'Incorrect OTP. Please try again.'
+            : e.message;
+      }
+    } else if (ref.read(backendProvider) == null) {
       // Demo: any code except 0000 works.
       await Future<void>.delayed(const Duration(milliseconds: 700));
       if (_controller.text == '0000') {
@@ -211,20 +250,24 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                           ),
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < _otpLength; i++) ...[
-                            if (i > 0) const SizedBox(width: 10),
-                            _OtpBox(
-                              char: i < text.length ? text[i] : null,
-                              active:
-                                  i == text.length.clamp(0, _otpLength - 1) &&
-                                  !_verifying,
-                              error: _error != null,
-                            ),
+                      // Six boxes are wider than a phone, so shrink to fit.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < _otpLength; i++) ...[
+                              if (i > 0) const SizedBox(width: 10),
+                              _OtpBox(
+                                char: i < text.length ? text[i] : null,
+                                active:
+                                    i == text.length.clamp(0, _otpLength - 1) &&
+                                    !_verifying,
+                                error: _error != null,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ],
                   ),

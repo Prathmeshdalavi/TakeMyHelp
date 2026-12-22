@@ -18,6 +18,7 @@ final class SecurityRules {
 				"/api/v1/auth/check-phone",
 				"/api/v1/auth/send-otp",
 				"/api/v1/auth/verify-otp",
+				"/api/v1/auth/verify-widget",
 				"/api/v1/auth/refresh",
 				"/api/v1/auth/worker/check-phone",
 				"/api/v1/auth/worker/verify-otp",

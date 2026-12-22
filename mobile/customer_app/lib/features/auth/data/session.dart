@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/backend.dart';
 import '../domain/auth_args.dart';
@@ -98,6 +99,27 @@ class SessionNotifier extends Notifier<Session> {
     }) as Map<String, dynamic>;
     await backend.saveTokens(data);
     await backend.saveProfile(jsonEncode(data['user']));
+    state = Session.fromJson(data['user'] as Map<String, dynamic>);
+    return state.name;
+  }
+
+  /// Signs in after MSG91's widget checked the code in the app. With a backend
+  /// the server confirms the access token with MSG91 first. Returns the name.
+  Future<String?> verifyWidget(AuthArgs args, String accessToken) async {
+    final backend = _backend;
+    if (backend == null || (AppConfig.msg91TestOnly && !AppConfig.isProd)) {
+      signIn(name: args.name, phone: args.phone);
+      return args.name;
+    }
+    final data = await backend.post('/auth/verify-widget', {
+      'phone': args.phone,
+      'accessToken': accessToken,
+      if (args.name != null && args.name!.trim().isNotEmpty)
+        'name': args.name!.trim(),
+      if (args.email != null && args.email!.trim().isNotEmpty)
+        'email': args.email!.trim(),
+    }) as Map<String, dynamic>;
+    await backend.saveTokens(data);
     state = Session.fromJson(data['user'] as Map<String, dynamic>);
     return state.name;
   }

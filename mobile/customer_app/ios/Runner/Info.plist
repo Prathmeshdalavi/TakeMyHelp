@@ -26,6 +26,19 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>To photograph proof if your helper does not arrive.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to the development server on this network.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>To check that we serve your address and show its local price.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,9 +79,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>To photograph proof if your helper does not arrive.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>To check that we serve your address and show its local price.</string>
 </dict>
 </plist>
