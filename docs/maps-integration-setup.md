@@ -102,3 +102,51 @@ Host package tests: `cd D:\TakeMyHelp\mobile\packages\takemyhelp_maps_host; dart
 No change is needed to run with the integration off. The endpoints the module may read are listed in
 `docs/maps-api-contract.md`. For a remote on a separate origin that calls the API itself (not the recommended
 setup) `CORS_ALLOWED_ORIGINS` would have to include it; the host-API design avoids that.
+
+## 4. Google Maps APIs, keys and production checklist
+
+Status on 23 December 2026: **this repository calls no Google Maps API and holds no Google key.** It contains only
+the host side. Nothing below has been checked in a Google Cloud project.
+
+### APIs
+
+| API | Used by | Needed |
+|---|---|---|
+| Maps JavaScript API | Maps Remote inside the admin dashboard | When the remote is switched on |
+| Maps SDK for Android / iOS | Maps package inside the Flutter apps | When the package is added |
+| Places, Geocoding | Maps module, if it searches for addresses | Confirm from the module; do not enable in advance |
+| Routes | Backend travel time (`Providers.Maps`, not built) | Not yet |
+| Directions, Distance Matrix | Nothing | No |
+
+### One key per platform
+
+| Key | Where it is configured | Application restriction | API restriction |
+|---|---|---|---|
+| Web | Maps module build or runtime settings | HTTP referrers: the dashboard origin only | Maps JavaScript API, plus Places if used |
+| Android | Maps package platform settings | `com.takemyhelp.customer` (and `.worker` if it shows maps) with the release SHA-1 | Maps SDK for Android |
+| iOS | Maps package platform settings | Bundle id `com.takemyhelp.customer` / `.worker` | Maps SDK for iOS |
+| Server | `GOOGLE_MAPS_SERVER_KEY` in the server's secret store | Server IP addresses | Only the server APIs in use |
+
+Use separate development and production keys. A browser or app key can be read by anyone who has the page or the app,
+so its restrictions, not its hiding place, are what protect it. Never put a key in `env/*.json`, `.env.example`,
+a source file or a build log.
+
+### Before production (needs the project owner)
+
+1. Choose or create the production Google Cloud project and link billing.
+2. Enable only the APIs marked as needed above.
+3. Create the keys with the restrictions above, and a Map ID if the module uses vector styling or advanced markers.
+4. Set a daily quota per API and a budget alert.
+5. Create an Android release keystore. Both apps currently sign release builds with the debug key, so there is no
+   release SHA-1 to restrict to yet.
+6. Replace the placeholder `API_BASE_URL` in `mobile/*/env/prod.json`, and decide the dashboard's production domain.
+
+### Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| "The map is unavailable right now." | The remote URL is wrong or down, or its contract version differs |
+| Blank map in the browser | `connect-src` is missing `https://www.gstatic.com`, or the key is refused |
+| Map without labels | `'wasm-unsafe-eval'` is missing from `script-src` |
+| Grey map on a phone | Key restriction does not match the app id and signing SHA-1 |
+| App shows "You're offline" over USB | `adb reverse tcp:8080 tcp:8080` has dropped; run it again |
