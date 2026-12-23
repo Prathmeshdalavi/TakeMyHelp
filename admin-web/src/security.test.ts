@@ -57,7 +57,8 @@ describe("Content-Security-Policy and the Maps integration", () => {
   it("adds only the documented Google Maps origins when switched on, and nginx agrees", () => {
     const policy = contentSecurityPolicy({ googleMaps: true });
     expect(filled(nginx, withGoogle)).toContain(`add_header Content-Security-Policy "${policy}" always;`);
-    expect(policy).toContain("script-src 'self' https://maps.googleapis.com;");
+    expect(policy).toContain("script-src 'self' https://maps.googleapis.com 'wasm-unsafe-eval';");
+    expect(policy).toContain("connect-src 'self' https://maps.googleapis.com https://www.gstatic.com;");
     expect(policy).not.toMatch(/\*(?!\.ggpht)/); // no wildcard origins except Google's own image host
     expect(policy).not.toContain("'unsafe-eval'");
     expect(policy).toContain("frame-ancestors 'none'");

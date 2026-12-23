@@ -25,13 +25,16 @@ the container (values are exactly what `GOOGLE_MAPS_CSP` in `admin-web/security-
 starting with a space, the two directives ending in `; `):
 
 ```
-CSP_SCRIPT_EXTRA=" https://maps.googleapis.com"
+CSP_SCRIPT_EXTRA=" https://maps.googleapis.com 'wasm-unsafe-eval'"
 CSP_STYLE_EXTRA=" https://fonts.googleapis.com"
 CSP_IMG_EXTRA=" https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com"
-CSP_CONNECT_EXTRA=" https://maps.googleapis.com"
+CSP_CONNECT_EXTRA=" https://maps.googleapis.com https://www.gstatic.com"
 CSP_FONT_DIRECTIVE="font-src 'self' https://fonts.gstatic.com; "
 CSP_WORKER_DIRECTIVE="worker-src 'self' blob:; "
 ```
+
+`'wasm-unsafe-eval'` lets Google Maps compile WebAssembly and nothing else: `eval()` stays blocked. Without it the map
+has no labels. Without `https://www.gstatic.com` in `connect-src` the map stays blank.
 
 Verify the list against the real remote before production: open the dashboard with the remote on and check the
 browser console for blocked requests. Add only what is blocked and required. A different origin for the remote
