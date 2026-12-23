@@ -24,7 +24,7 @@ interface MapsHostProps {
 }
 interface LocationPickerProps extends MapsHostProps {
   value: { latitude: number; longitude: number } | null;
-  onChange: (value: { latitude: number; longitude: number }) => void;   // called when the user picks a point
+  onChange: (value: { latitude: number; longitude: number } | null) => void;   // a picked point, or null (see below)
   disabled?: boolean;
 }
 interface ZoneMapProps extends MapsHostProps {
@@ -34,6 +34,10 @@ interface ZoneMapProps extends MapsHostProps {
   onSelectZone?: (zoneId: string | null) => void;
 }
 ```
+
+`onChange(null)` means there is no complete location any more, and the host must drop the previous one. The dashboard's
+own coordinate inputs send it when a latitude or longitude is cleared. A remote need not ever send it, so the contract
+stays at version 1: a remote that only reports points keeps working.
 
 Coordinates are WGS 84 degrees (SRID 4326), latitude first in objects, longitude first in GeoJSON.
 

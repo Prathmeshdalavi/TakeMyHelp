@@ -177,4 +177,19 @@ class NearbyExpertIntegrationTest extends IntegrationTestSupport {
 						+ "and indexdef ilike '%using gist%'", Integer.class);
 		assertThat(index).isEqualTo(Boolean.TRUE.equals(postgis) ? 1 : 0);
 	}
+
+	@Test
+	void coordinateBoundariesAreAcceptedAndInvalidOrMissingValuesRefused() {
+		Login customer = customer();
+		String path = "/customers/me/nearby-experts?";
+		// The limits themselves are valid places, and nobody works there.
+		for (String edge : List.of("latitude=90&longitude=180", "latitude=-90&longitude=-180")) {
+			assertThat(ids(get(path + edge, customer))).as(edge).isEmpty();
+		}
+		for (String bad : List.of("latitude=90.1&longitude=0", "latitude=0&longitude=-180.1", "latitude=NaN&longitude=0",
+				"latitude=0&longitude=Infinity", "latitude=abc&longitude=0", "latitude=10", "longitude=10", "")) {
+			assertThat(get(path + bad, customer).status()).as(bad).isEqualTo(400);
+		}
+		assertThat(search(customer, "&radiusKm=NaN").status()).isEqualTo(400);
+	}
 }

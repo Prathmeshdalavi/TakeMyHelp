@@ -4,7 +4,7 @@ import { MapsRemote } from "./MapsRemote";
 
 interface Props {
   value: LatLng | null;
-  onChange: (value: LatLng) => void;
+  onChange: (value: LatLng | null) => void;
   disabled?: boolean;
 }
 
