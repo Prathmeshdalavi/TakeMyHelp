@@ -1,5 +1,5 @@
 -- Separate database roles. Run once, as a superuser, connected to the application database:
---   psql -v db=helper_app -v owner_pw=... -v app_pw=... -v readonly_pw=... -f database/roles.sql
+--   psql -v db=takemyhelp -v owner_pw=... -v app_pw=... -v readonly_pw=... -f database/roles.sql
 -- It creates roles and grants only; it does not change or move any data.
 -- Tables already created by another user keep that owner: transfer them deliberately before
 -- switching Flyway to helper_migrator (see docs/local-setup.md).

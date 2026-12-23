@@ -11,9 +11,9 @@ repository root unless a `cd` is shown.
 docker compose up -d
 ```
 
-Creates `helper_app`, user `hercare`, password `hercare_dev_password`: the dev defaults, nothing else to set.
+Creates `takemyhelp`, user `hercare`, password `hercare_dev_password`: the dev defaults, nothing else to set.
 If port 5432 is already taken by an installed PostgreSQL, set `DB_PORT=5433` in `.env` and
-`DB_URL=jdbc:postgresql://localhost:5433/helper_app` for the backend.
+`DB_URL=jdbc:postgresql://localhost:5433/takemyhelp` for the backend.
 
 ### B. Installed PostgreSQL (psql on PATH, or use its full path)
 
@@ -28,7 +28,7 @@ then set `DB_URL=jdbc:postgresql://localhost:5432/helper_app_dev` (below).
 > **Using an existing database:** on start, Flyway upgrades it to the latest version (V5 to V12 add
 > tables, columns and rows, widen two check constraints and relax `users.full_name` to nullable). Rehearse
 > it on a copy with `scripts\db-upgrade-rehearsal.ps1`, and back it up first:
-> `scripts\db-backup.ps1 -Database helper_app -User postgres` (set `$env:BACKUP_PASSPHRASE` first).
+> `scripts\db-backup.ps1 -Database takemyhelp -User postgres` (set `$env:BACKUP_PASSPHRASE` first).
 
 ## 2. Start the backend
 

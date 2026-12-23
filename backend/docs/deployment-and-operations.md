@@ -88,7 +88,7 @@ and Windows 10 or later.
 
 ```powershell
 $env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
-.\scripts\db-backup.ps1 -HostName <host> -User <user> -Database helper_app -StorageDir <dir>
+.\scripts\db-backup.ps1 -HostName <host> -User <user> -Database takemyhelp -StorageDir <dir>
 .\scripts\db-backup-verify.ps1 -BackupDir backups\<stamp>
 .\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase helper_app_restored -StorageDir <new empty folder>
 ```
@@ -99,7 +99,7 @@ $env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
 - **Switching over:** change `DB_URL` and `STORAGE_DIR`, and set the `DATA_ENCRYPTION_KEY` the data was sealed with.
 - **Wrong key:** the backend refuses to start when its keys do not match the stored data. The error names the
   table and key id.
-- **Without the scripts:** `gpg --decrypt helper_app.dump.gpg > helper_app.dump` opens a backup on any machine.
+- **Without the scripts:** `gpg --decrypt takemyhelp.dump.gpg > takemyhelp.dump` opens a backup on any machine.
 - **Older unencrypted backups:** `db-restore.ps1 -DumpFile <file>.dump` still restores them.
 
 Schedule daily dumps plus continuous WAL archiving (or a managed database with point-in-time recovery),
