@@ -5,13 +5,17 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
+import com.helper_backend.common.persistence.Db;
 import com.helper_backend.common.provider.Providers;
+
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Chooses the adapter behind each provider seam. "local" simulates and is refused in production;
@@ -53,9 +57,13 @@ public class ProviderConfig {
 
 	@Bean
 	@ConditionalOnMissingBean
-	Providers.Push push() {
+	Providers.Push push(ObjectProvider<Db> db, ObjectProvider<ObjectMapper> json) {
+		if ("fcm".equals(env.getProperty("providers.push"))) {
+			return FcmPush.fromCredentials(env.getRequiredProperty("providers.fcm.credentials-file"), db.getObject(),
+					json.getObject());
+		}
 		boolean local = local("push");
-		return (user, title, body) -> local ? simulated("push", user) : UNAVAILABLE;
+		return (user, title, body, data, ttl) -> local ? simulated("push", user) : UNAVAILABLE;
 	}
 
 	@Bean

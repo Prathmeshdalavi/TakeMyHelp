@@ -50,12 +50,14 @@ class Backend {
   /// Revokes the refresh token (best effort) and forgets both tokens.
   Future<void> endSession() async {
     final refresh = await _tokens.readRefreshToken();
-    await _tokens.clear();
-    if (refresh == null) return;
     try {
-      await post('/auth/logout', {'refreshToken': refresh});
+      if (refresh != null) {
+        await post('/auth/logout', {'refreshToken': refresh});
+      }
     } on AppException {
       // Signed out locally either way; the token expires on its own.
+    } finally {
+      await _tokens.clear();
     }
   }
 

@@ -1,5 +1,7 @@
 package com.helper_backend.common.provider;
 
+import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -18,9 +20,12 @@ public final class Providers {
 	public record Route(double distanceKm, int etaMinutes, boolean simulated) {
 	}
 
-	/** Future: Firebase Cloud Messaging. */
+	/**
+	 * To every device the user has registered. {@code data} is read by the app; {@code ttl} is how long the
+	 * message is worth delivering, or null for the provider's own limit.
+	 */
 	public interface Push {
-		Delivery send(UUID userId, String title, String body);
+		Delivery send(UUID userId, String title, String body, Map<String, String> data, Duration ttl);
 	}
 
 	/** Future: MSG91 WhatsApp Business API. */

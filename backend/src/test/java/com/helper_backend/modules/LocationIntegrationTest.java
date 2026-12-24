@@ -214,7 +214,7 @@ class LocationIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void aWorkersZeroZeroPositionIsIgnored() {
-		Login expert = newExpert();
+		Login expert = onlineExpert(admin());
 		put("/experts/me/location", expert, "{\"latitude\":12,\"longitude\":77}").ok();
 		put("/experts/me/location", expert, "{\"latitude\":0,\"longitude\":0}").ok();
 		assertThat(jdbc.queryForObject("select latitude from experts where user_id = ?", Double.class, expert.id()))
@@ -243,6 +243,9 @@ class LocationIntegrationTest extends IntegrationTestSupport {
 		assertThat(get(path, admin).ok().<List<Object>>at(distance)).isEmpty();
 		assertThat(isOffered(expert, booking)).isFalse();
 		jdbc.update("delete from leaves where expert_id = ?", expert.id());
+		// Back from leave, but still no current position.
+		assertThat(isOffered(expert, booking)).isFalse();
+		put("/experts/me/location", expert, "{\"latitude\":" + north(1) + ",\"longitude\":" + lon + "}").ok();
 		assertThat(isOffered(expert, booking)).isTrue();
 	}
 }
