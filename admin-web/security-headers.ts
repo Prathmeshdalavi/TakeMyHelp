@@ -9,7 +9,8 @@ export const GOOGLE_MAPS_CSP = {
   // 'wasm-unsafe-eval' lets the map compile its WebAssembly (without it there are no labels). It does not allow eval().
   script: ["https://maps.googleapis.com", "'wasm-unsafe-eval'"],
   // www.gstatic.com serves data the map fetches to draw itself (without it the map stays blank).
-  connect: ["https://maps.googleapis.com", "https://www.gstatic.com"],
+  // data: the map fetches a tiny inline image to test what the browser supports.
+  connect: ["https://maps.googleapis.com", "https://www.gstatic.com", "data:"],
   img: ["https://maps.gstatic.com", "https://maps.googleapis.com", "https://*.ggpht.com"],
   style: ["https://fonts.googleapis.com"],
   font: ["https://fonts.gstatic.com"],

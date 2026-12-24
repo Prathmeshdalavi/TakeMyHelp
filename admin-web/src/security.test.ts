@@ -4,15 +4,22 @@ import { contentSecurityPolicy, GOOGLE_MAPS_CSP, SECURITY_HEADERS } from "../sec
 
 const nginx = readFileSync("nginx.conf.template", "utf8");
 
+/** What the Dockerfile sets when a deployment changes nothing. */
+const defaults: Record<string, string> = { CSP_REFERRER_POLICY: "no-referrer" };
+
 /** What the nginx image does at start: fills ${NAME} from the environment. Unset names become empty. */
 function filled(template: string, vars: Record<string, string> = {}): string {
-  return template.replace(/\$\{(CSP_[A-Z_]+)\}/g, (_, name: string) => vars[name] ?? "");
+  return template.replace(/\$\{(CSP_[A-Z_]+)\}/g, (_, name: string) => vars[name] ?? defaults[name] ?? "");
 }
 
 describe("production server", () => {
   it.each(Object.entries(SECURITY_HEADERS))("sends %s as the tests assume", (name, value) => {
     const sent = name === "Content-Security-Policy" ? `add_header ${name} "${value}" always;` : `add_header ${name} ${value} always;`;
     expect(filled(nginx)).toContain(sent);
+  });
+
+  it("starts with the referrer policy the tests assume", () => {
+    expect(readFileSync("Dockerfile", "utf8")).toContain(`CSP_REFERRER_POLICY="${defaults.CSP_REFERRER_POLICY}"`);
   });
 
   it("forwards the API on the same origin", () => {
@@ -58,7 +65,7 @@ describe("Content-Security-Policy and the Maps integration", () => {
     const policy = contentSecurityPolicy({ googleMaps: true });
     expect(filled(nginx, withGoogle)).toContain(`add_header Content-Security-Policy "${policy}" always;`);
     expect(policy).toContain("script-src 'self' https://maps.googleapis.com 'wasm-unsafe-eval';");
-    expect(policy).toContain("connect-src 'self' https://maps.googleapis.com https://www.gstatic.com;");
+    expect(policy).toContain("connect-src 'self' https://maps.googleapis.com https://www.gstatic.com data:;");
     expect(policy).not.toMatch(/\*(?!\.ggpht)/); // no wildcard origins except Google's own image host
     expect(policy).not.toContain("'unsafe-eval'");
     expect(policy).toContain("frame-ancestors 'none'");

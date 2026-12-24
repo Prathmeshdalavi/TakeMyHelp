@@ -13,7 +13,7 @@ FROM nginx:1.30-alpine
 ENV API_UPSTREAM=http://backend:8080
 # Extra Content-Security-Policy parts, empty unless the Maps integration needs them. Each non-empty value
 # starts with a space; the two directives end with "; ". See docs/maps-integration-setup.md.
-ENV CSP_SCRIPT_EXTRA="" CSP_STYLE_EXTRA="" CSP_IMG_EXTRA="" CSP_CONNECT_EXTRA="" CSP_FONT_DIRECTIVE="" CSP_WORKER_DIRECTIVE=""
+ENV CSP_SCRIPT_EXTRA="" CSP_STYLE_EXTRA="" CSP_IMG_EXTRA="" CSP_CONNECT_EXTRA="" CSP_FONT_DIRECTIVE="" CSP_WORKER_DIRECTIVE="" CSP_REFERRER_POLICY="no-referrer"
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 RUN mkdir -p /etc/nginx/maps-remote.d
 COPY --from=build /app/dist /usr/share/nginx/html
