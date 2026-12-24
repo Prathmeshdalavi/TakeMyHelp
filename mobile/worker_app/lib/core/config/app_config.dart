@@ -11,6 +11,14 @@ abstract final class AppConfig {
 
   static bool get isProd => env == 'prod';
 
+  /// Why [url] must not be used by a build for [env], or null when it is fine.
+  /// Android's cleartext block does not reach Dart's own connections, so the app
+  /// has to refuse plain HTTP itself: sign-in tokens travel on every request.
+  static String? transportProblem(String env, String url) =>
+      env != 'dev' && !url.toLowerCase().startsWith('https://')
+      ? 'API_BASE_URL must use https in a $env build'
+      : null;
+
   /// MSG91 OTP widget. Both values are meant for the app; the MSG91 Auth Key is
   /// not one of them and lives only on the backend. Leave both empty to use the
   /// server's own codes.
