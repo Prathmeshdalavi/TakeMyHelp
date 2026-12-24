@@ -134,6 +134,12 @@ void main() {
       expect(read(kycProvider)[KycDoc.aadhaar], DocStatus.verified);
       await work.setOnline(true);
       expect(read(workProvider).online, isTrue);
+      // As the app does while online; without a current position nothing is offered.
+      await read(backendProvider)!.put('/experts/me/location', {
+        'latitude': 19.033,
+        'longitude': 73.0297,
+        'accuracyMeters': 10,
+      });
 
       // A customer books an instant visit.
       final customerTokens = MemoryTokens();

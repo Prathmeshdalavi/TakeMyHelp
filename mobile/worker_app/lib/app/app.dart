@@ -8,6 +8,8 @@ import '../core/errors/app_exception.dart';
 import '../core/network/backend.dart';
 import '../core/network/connection.dart';
 import '../features/auth/data/session.dart';
+import '../features/jobs/data/location_sharing.dart';
+import '../features/jobs/data/push_registration.dart';
 import '../features/jobs/data/work_store.dart';
 import 'app_theme.dart';
 import 'gates.dart';
@@ -110,6 +112,11 @@ class _FreshState extends ConsumerState<_Fresh> {
   Widget build(BuildContext context) {
     ref.listen(connectionProvider, (_, online) => _connection(online));
     final online = ref.watch(connectionProvider);
+    // Watched above every early return, so it runs whichever screen is shown.
+    ref.watch(pushRegistrationProvider);
+    final locationProblem = ref.watch(
+      locationSharingProvider.select((s) => s.problem),
+    );
     final config = ref.watch(remoteConfigProvider).value;
     if (config?.mustUpdate == true) {
       return const Scaffold(
@@ -135,7 +142,7 @@ class _FreshState extends ConsumerState<_Fresh> {
         ? "You're offline. Reconnecting…"
         : config?.maintenance == true
         ? 'Maintenance: new work is paused. Your job carries on.'
-        : null;
+        : locationProblem;
     return Stack(
       children: [
         widget.child,
