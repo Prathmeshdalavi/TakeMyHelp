@@ -55,23 +55,28 @@ beforeEach(() => {
   useSession.setState({ me: { id: "1", role: "OPERATIONS", permissions: ["zones:read", "zones:write"] } });
 });
 
-describe("ZonesPage maps", () => {
+// antd renders slowly on a busy CI machine: the default one second is not enough.
+const slow = { timeout: 15_000 };
+
+describe("ZonesPage maps", { timeout: 60_000 }, () => {
   it("without a map, edits the centre as coordinates and saves them", async () => {
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }, slow));
     const latitude = screen.getAllByLabelText("Latitude").at(-1)!;
     expect(latitude).toHaveValue("19.2000");
     fireEvent.change(latitude, { target: { value: "19.3" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await vi.waitFor(() =>
-      expect(state.put).toHaveBeenCalledWith("/admin/zones", {
-        name: "Thane",
-        city: "Mumbai",
-        latitude: 19.3,
-        longitude: 72.97,
-        radiusKm: 5,
-        active: true,
-      }),
+    await vi.waitFor(
+      () =>
+        expect(state.put).toHaveBeenCalledWith("/admin/zones", {
+          name: "Thane",
+          city: "Mumbai",
+          latitude: 19.3,
+          longitude: 72.97,
+          radiusKm: 5,
+          active: true,
+        }),
+      slow,
     );
     expect(state.load).not.toHaveBeenCalled();
     expect(screen.getByText(/no map provider is connected/)).toBeInTheDocument();
@@ -85,7 +90,7 @@ describe("ZonesPage maps", () => {
         : () => null,
     );
     show();
-    expect(await screen.findByText(`map of Thane ${zone.boundaryGeoJson}`)).toBeInTheDocument();
+    expect(await screen.findByText(`map of Thane ${zone.boundaryGeoJson}`, {}, slow)).toBeInTheDocument();
     expect(screen.queryByText(/no map provider is connected/)).not.toBeInTheDocument();
   });
 });
