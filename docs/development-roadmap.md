@@ -93,7 +93,7 @@ As of 2026-12-24. Each needs an account, a credential, a device or a decision; n
 | Physical Android check | The two location permission fixes, background sharing | A phone and permission to install |
 | macOS and an Apple account | Any iOS build, including the transport security and MSG91 changes | Build machine, signing team |
 | Google Cloud project and Maps keys, Maps remote | Real maps; the zone page map was tested with a stand-in only | Keys and a deployed remote |
-| Android upload keystore | Store release (builds are debug-signed) | Keystore, Play Console account |
+| Android upload keystore | Store release (release builds stop without it, see `release-signing.md`) | Keystore, Play Console account |
 | Production API and dashboard domain with TLS | `env/prod.json` holds placeholders | Domain and hosting |
 | Payment, payout, calling and WhatsApp providers | `StartupSafety` refuses simulated ones in prod | Accounts and contracts |
 | Privacy policy and retention periods | Store listing, data cleanup | Legal text and decisions |
