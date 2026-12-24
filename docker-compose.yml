@@ -39,6 +39,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-hercare}
       DB_PASSWORD: ${DB_PASSWORD:-hercare_dev_password}
       STORAGE_DIR: /app/storage
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-}
       DB_NAME: ${DB_NAME:-takemyhelp}
       # Only for the first start of a new production or staging installation.
       DB_ALLOW_INITIALIZE: ${DB_ALLOW_INITIALIZE:-false}

@@ -15,6 +15,8 @@
 | `STORAGE_DIR` | backend | Directory for encrypted uploads. Required in prod, on a persistent volume. |
 | `ADMIN_PHONES` | backend | Comma separated 10 digit numbers allowed to sign in as admin. Empty means none. |
 | `SMS_PROVIDER` | backend | `log` (dev), `http` (relay) or `none`. |
+| `MSG91_AUTH_KEY` | backend | Secret. Confirms the tokens of MSG91's OTP widget for both apps; without it widget sign-in answers 503. |
+| `MSG91_WIDGET_ID` / `MSG91_WIDGET_TOKEN` | mobile | Public widget settings, in the git-ignored `env/local.json` (see `env/local.example.json`). Without them the server sends the codes. |
 | `SMS_HTTP_URL` / `SMS_HTTP_TOKEN` | backend | Relay endpoint (https in prod) and bearer token. |
 | `PAYMENTS_PROVIDER` | backend | `sandbox` (dev only) or `none`. |
 | `PAYMENTS_WEBHOOK_SECRET` | backend | 32+ bytes, shared with the gateway. |

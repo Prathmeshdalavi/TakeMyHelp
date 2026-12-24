@@ -19,6 +19,7 @@ dependencies:
   image_picker: ^1.2.4
   material_ui: ^1.11.1
   # Host side of the Maps contract. The Maps package itself is added later: docs/maps-integration-setup.md.
+  sendotp_flutter_sdk: 0.0.2
   takemyhelp_maps_host:
     path: ../packages/takemyhelp_maps_host
 

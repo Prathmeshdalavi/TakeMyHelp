@@ -136,6 +136,18 @@ class SessionNotifier extends Notifier<Session> {
     await reload();
   }
 
+  /// Signs in after MSG91's widget checked the code: the server confirms the
+  /// widget's access token with MSG91 first. Only with a backend.
+  Future<void> verifyWidget(String phone, String accessToken) async {
+    final backend = _backend!;
+    final data = await backend.post('/auth/worker/verify-widget', {
+      'phone': phone,
+      'accessToken': accessToken,
+    }) as _Json;
+    await backend.saveTokens(data);
+    await reload();
+  }
+
   Future<void> setProfile({
     required String name,
     required String area,

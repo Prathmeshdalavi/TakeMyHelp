@@ -11,6 +11,7 @@ import com.helper_backend.modules.auth.dto.AuthResponse;
 import com.helper_backend.modules.auth.dto.VerifyWidgetRequest;
 import com.helper_backend.modules.auth.service.AuthService;
 import com.helper_backend.modules.auth.service.Msg91TokenVerifier;
+import com.helper_backend.modules.auth.service.StaffAuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -23,8 +24,11 @@ public class WidgetAuthController {
 	private final AuthService auth;
 	private final Msg91TokenVerifier msg91;
 
-	public WidgetAuthController(AuthService auth, Msg91TokenVerifier msg91) {
+	private final StaffAuthService staff;
+
+	public WidgetAuthController(AuthService auth, StaffAuthService staff, Msg91TokenVerifier msg91) {
 		this.auth = auth;
+		this.staff = staff;
 		this.msg91 = msg91;
 	}
 
@@ -34,5 +38,14 @@ public class WidgetAuthController {
 		auth.limitVerify(req.phone(), http.getRemoteAddr());
 		msg91.confirm(req.phone(), req.accessToken());
 		return ApiResponse.ok(auth.signIn(PhoneNumbers.toE164(req.phone()), req.name(), req.email()));
+	}
+
+	/** The expert app's counterpart. Name and email are ignored: onboarding collects them. */
+	@PostMapping("/worker/verify-widget")
+	public ApiResponse<AuthResponse> verifyWorkerWidget(@Valid @RequestBody VerifyWidgetRequest req,
+			HttpServletRequest http) {
+		auth.limitVerify(req.phone(), http.getRemoteAddr());
+		msg91.confirm(req.phone(), req.accessToken());
+		return ApiResponse.ok(staff.signInExpert(PhoneNumbers.toE164(req.phone())));
 	}
 }

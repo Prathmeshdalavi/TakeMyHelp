@@ -13,6 +13,7 @@ import '../../../shared/widgets/guard.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../onboarding/data/kyc_store.dart';
 import '../data/auth_repository.dart';
+import '../data/msg91_widget.dart';
 import '../data/session.dart';
 import '../domain/auth_args.dart';
 
@@ -34,12 +35,33 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   bool _verifying = false;
   bool _wrong = false;
 
+  /// MSG91 sends 6 digits; the demo and backend codes have 4.
+  late final bool _msg91 = ref.read(msg91InUseProvider);
+  late final int _length = _msg91 ? 6 : 4;
+
+  /// MSG91's request id for the code that was sent.
+  String? _reqId;
+
   @override
   void initState() {
     super.initState();
     _code.addListener(_onChanged);
     _startTimer();
+    if (_msg91) WidgetsBinding.instance.addPostFrameCallback((_) => _send());
   }
+
+  Future<void> _send() => guard(context, () async {
+    if (!_msg91) {
+      await ref.read(authRepositoryProvider).sendOtp(widget.args.phone);
+      return;
+    }
+    final reqId = _reqId;
+    if (reqId == null) {
+      _reqId = await ref.read(msg91WidgetProvider).send(widget.args.phone);
+    } else {
+      await ref.read(msg91WidgetProvider).retry(reqId);
+    }
+  });
 
   void _startTimer() {
     _timer?.cancel();
@@ -53,7 +75,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   void _onChanged() {
     if (_code.text.isNotEmpty && _wrong) setState(() => _wrong = false);
-    if (_code.text.length == 4) _verify();
+    if (_code.text.length == _length) _verify();
   }
 
   Future<void> _verify() async {
@@ -92,7 +114,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     FocusScope.of(context).unfocus();
     final session = ref.read(sessionProvider.notifier);
     try {
-      await session.verifyOtp(widget.args.phone, _code.text);
+      if (_msg91) {
+        final reqId = _reqId;
+        if (reqId == null) {
+          throw const AppException('OTP_EXPIRED', 'Please request a new OTP.');
+        }
+        final token = await ref
+            .read(msg91WidgetProvider)
+            .verify(reqId, _code.text);
+        await session.verifyWidget(widget.args.phone, token);
+      } else {
+        await session.verifyOtp(widget.args.phone, _code.text);
+      }
     } on AppException catch (e) {
       if (!mounted) return;
       final wrong = e.code == 'OTP_INVALID';
@@ -139,7 +172,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           style: const TextStyle(color: AppColors.textMuted),
         ),
         const SizedBox(height: 28),
-        CodeField(controller: _code, label: 'One time password', error: _wrong),
+        CodeField(
+          controller: _code,
+          label: 'One time password',
+          length: _length,
+          error: _wrong,
+        ),
         const SizedBox(height: 22),
         Center(
           child: _verifying
@@ -165,12 +203,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   onPressed: () {
                     _code.clear();
                     setState(_startTimer);
-                    guard(
-                      context,
-                      () => ref
-                          .read(authRepositoryProvider)
-                          .sendOtp(widget.args.phone),
-                    );
+                    _send();
                   },
                   child: const Text('Resend OTP'),
                 ),

@@ -22,6 +22,7 @@ final class SecurityRules {
 				"/api/v1/auth/refresh",
 				"/api/v1/auth/worker/check-phone",
 				"/api/v1/auth/worker/verify-otp",
+				"/api/v1/auth/worker/verify-widget",
 				"/api/v1/auth/admin/verify-otp",
 				// Email, password and authenticator code; refresh and logout use the HttpOnly cookie.
 				"/api/v1/auth/admin/login",
