@@ -15,12 +15,12 @@ no acceptance criteria are on record.
 | 2 | Production Environment Setup | PARTIAL | PROVISIONAL, see below | |
 | 3 | Google Maps Integration | COMPLETE | NOT DEFINED | Closed by the owner for the Maps module; NOT VERIFIED here, and the main app mounts no map |
 | 4 | Backend & Location Intelligence | PARTIAL | Owner's objectives, see below | Backend and worker location sharing built; not fully verified on physical devices |
-| 5 | Advanced Map Features | NOT VERIFIED | NOT DEFINED | |
+| 5 | Advanced Map Features | BLOCKED | PROVISIONAL, [milestone-5-acceptance.md](milestone-5-acceptance.md) | Built; no real map has drawn: the key refuses local addresses, and there is no Android key or phone |
 | 6 | Production Security & Performance | NOT VERIFIED | NOT DEFINED | |
 | 7 | Testing & Validation | NOT VERIFIED | NOT DEFINED | |
 | 8 | Main App Integration | NOT VERIFIED | NOT DEFINED | |
 
-The independent Maps module lives in its own repository and was not inspected.
+The independent Maps module lives in its own repository. It was inspected and extended for milestone 5.
 
 ## Milestone 2
 
@@ -30,13 +30,14 @@ The four sub-milestones are the owner's. Every acceptance criterion below is PRO
 
 Provisional criteria: the dashboard can load a remote module with shared React, falls back safely, and passes its
 checks. Evidence: `admin-web/src/features/maps/`, unit tests, typecheck, lint, build; CI on PR #4.
-Since then the zones page renders `LocationField` and `ZoneMap` (off by default). Not verified against the real Maps remote.
+Since then the zones page renders `LocationField` and `ZoneMap` (off by default); see milestone 5 for what was
+checked against the real remote.
 
 ### 2B Flutter package alignment: COMPLETE (previously completed)
 
 Provisional criteria: both apps depend on a host package that gives read-only, allow-listed backend access.
 Evidence: `mobile/packages/takemyhelp_maps_host/` (10 tests); customer 92 and worker 61 tests; both debug APKs build.
-Not included: nothing uses `mapsHostApiProvider` yet, and no Maps package is a dependency.
+Since then (milestone 5) the customer app depends on the Maps package and uses `mapsHostApiProvider`.
 
 ### 2C API key and environment setup: BLOCKED
 
@@ -92,7 +93,7 @@ As of 2026-12-24. Each needs an account, a credential, a device or a decision; n
 | MSG91 account settings | Real OTP SMS; production sign-in for both apps | `MSG91_AUTH_KEY`, widget id and token; a test on a real number |
 | Physical Android check | The two location permission fixes, background sharing | A phone and permission to install |
 | macOS and an Apple account | Any iOS build, including the transport security and MSG91 changes | Build machine, signing team |
-| Google Cloud project and Maps keys, Maps remote | Real maps; the zone page map was tested with a stand-in only | Keys and a deployed remote |
+| Maps browser key referrers, Android and iOS Maps keys | Any real map (milestone 5, V1 to V3) | Allow `http://localhost:5173/*` on the web key; an Android key for the app id and signing SHA-1; a deployed remote for production |
 | Android upload keystore | Store release (release builds stop without it, see `release-signing.md`) | Keystore, Play Console account |
 | Production API and dashboard domain with TLS | `env/prod.json` holds placeholders | Domain and hosting |
 | Payment, payout, calling and WhatsApp providers | `StartupSafety` refuses simulated ones in prod | Accounts and contracts |

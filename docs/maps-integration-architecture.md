@@ -66,8 +66,11 @@ while loading, and when loading fails (network error, 10 second timeout, wrong c
 export) or the remote crashes while rendering. A short notice explains that the map is unavailable. The Flutter
 apps keep their current address and location screens when `MAPS_ENABLED` is `false` or the package is absent.
 
-## What this phase did not do
+## Where the maps appear
 
-No change to authentication, the database, backend APIs, bookings or business logic. No Redis and no
-WebSocket. `ZonesPage` now renders `LocationField` and `ZoneMap`, tested with a stand-in remote only. Wiring the Flutter address screens is a follow-up once the
-real remote exists, so it can be tried against it.
+- Dashboard, Cities and zones: `ZoneMap` (saved zones, and drawing the selected zone's outline) and, through
+  `LocationField`, `LocationPicker` (zone centre and location check). Without the remote: coordinates and GeoJSON.
+- Customer app, address form: **Pick on map**. Without Maps: the phone's location, or a typed address.
+- Worker app: no map. It only sends its position while online.
+
+No change to authentication, the database or backend APIs was needed for the maps.
