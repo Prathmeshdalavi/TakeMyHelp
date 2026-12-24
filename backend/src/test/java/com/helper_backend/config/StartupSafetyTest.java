@@ -20,6 +20,7 @@ class StartupSafetyTest {
 		p.put("spring.datasource.password", "pL9-strong-database-password");
 		p.put("spring.datasource.url", "jdbc:postgresql://db:5432/takemyhelp?sslmode=verify-full");
 		p.put("platform.db.name", "takemyhelp");
+		p.put("msg91.auth-key", "test-key-made-for-this-test");
 		return p;
 	}
 
@@ -86,6 +87,27 @@ class StartupSafetyTest {
 					"spring.datasource.url does not point at the database named by DB_NAME");
 			p.put("spring.datasource.url", "jdbc:postgresql://db/");
 			assertThat(check(profile, p)).hasSize(1);
+		}
+		assertThat(check("dev", Map.of())).isEmpty();
+	}
+
+	@Test
+	void productionNeedsAWayToSignPeopleIn() {
+		for (String profile : new String[] { "prod", "staging" }) {
+			Map<String, String> p = safe();
+			p.put("msg91.auth-key", " ");
+			assertThat(check(profile, p)).singleElement().asString().startsWith("nobody could sign in");
+			p.put("app.sms.provider", "http");
+			assertThat(check(profile, p)).as("a relay without an address").hasSize(1);
+			p.put("app.sms.http.url", "https://sms.invalid/send");
+			assertThat(check(profile, p)).as("a relay is enough").isEmpty();
+
+			Map<String, String> widget = safe();
+			widget.remove("msg91.auth-key");
+			widget.put("MSG91_AUTH_KEY", "test-key-made-for-this-test");
+			assertThat(check(profile, widget)).as("the variable is enough").isEmpty();
+			widget.put("msg91.verify-url", "http://msg91.invalid/verify");
+			assertThat(check(profile, widget)).containsExactly("msg91.verify-url must use https");
 		}
 		assertThat(check("dev", Map.of())).isEmpty();
 	}

@@ -28,7 +28,7 @@ Required, no defaults: `DB_URL`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_S
 - Installations created when the default database was `helper_app` keep that name: set `DB_NAME=helper_app` and
   point `DB_URL` at it. No data has to move.
 - OTP sign-in needs `MSG91_AUTH_KEY` (both apps built with the widget settings) or an SMS relay
-  (`SMS_PROVIDER=http`). With neither, the server starts but nobody can sign in to the customer or worker app.
+  (`SMS_PROVIDER=http` with `SMS_HTTP_URL`). With neither, production and staging refuse to start.
 - Terminate TLS at a reverse proxy that sets `X-Forwarded-For` and `X-Forwarded-Proto`, and do not expose the
   application port directly (the rate limits use the client address).
 - Database user: owner of its own database, not a superuser. Require TLS (`?sslmode=verify-full`).

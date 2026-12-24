@@ -35,6 +35,21 @@ public class StartupSafety {
 		};
 	}
 
+	/** Customers and experts sign in by phone, so a server needs a way to check or send their codes. */
+	private static void signIn(Environment env, List<String> found) {
+		boolean widget = !env.getProperty("msg91.auth-key", env.getProperty("MSG91_AUTH_KEY", "")).isBlank();
+		boolean relay = "http".equals(env.getProperty("app.sms.provider", "none"))
+				&& !env.getProperty("app.sms.http.url", "").isBlank();
+		if (!widget && !relay) {
+			found.add("nobody could sign in to the apps: set MSG91_AUTH_KEY, or SMS_PROVIDER=http with SMS_HTTP_URL");
+		}
+		// The Auth Key travels in this request.
+		String verify = env.getProperty("msg91.verify-url", "https://");
+		if (!verify.regionMatches(true, 0, "https://", 0, 8)) {
+			found.add("msg91.verify-url must use https");
+		}
+	}
+
 	static List<String> problems(Environment env) {
 		boolean prod = env.acceptsProfiles(Profiles.of("prod", "staging"));
 		boolean local = env.acceptsProfiles(Profiles.of("dev", "test"));
@@ -50,6 +65,7 @@ public class StartupSafety {
 		}
 		database(env, found);
 		secrets(env, found);
+		signIn(env, found);
 		if ("log".equals(env.getProperty("app.sms.provider", "none"))) {
 			found.add("app.sms.provider=log writes codes to the log");
 		}
