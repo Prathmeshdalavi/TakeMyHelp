@@ -95,6 +95,11 @@ public class JobService {
 		if (!e.bool("online") || liveJob(expert) != null) {
 			return null;
 		}
+		// Leave approved after the expert went online still counts.
+		if (db.count("SELECT count(*) FROM leaves WHERE expert_id = ? AND status = 'APPROVED' "
+				+ "AND ? BETWEEN from_date AND to_date", expert, schedule.today()) > 0) {
+			return null;
+		}
 		ConfigSnapshot config = configuration.current();
 		int dailyLimit = config.get(settings.maxDailyMinutes);
 		long workedToday = dailyLimit == 0 ? 0 : db.count("SELECT coalesce(sum(minutes + extra_minutes), 0) FROM bookings "

@@ -58,8 +58,8 @@ Readable paths (anything else is refused with `PATH_NOT_ALLOWED`, status 403, be
 | Customer app | `/zones/check`, `/customers/me/nearby-experts` |
 | Worker app | `/zones/check` |
 
-`/customers/me/nearby-experts?latitude&longitude&radiusKm` returns, at most, `{ radiusKm, experts: [{ expertId,
-firstName, rating, distanceMeters }] }`: default radius 3 km, maximum 5 km, no coordinates. Distances are
+`/customers/me/nearby-experts?latitude&longitude&radiusKm` returns, at most, `{ radiusKm, serviceable,
+experts: [{ expertId, firstName, rating, distanceMeters }] }`: default radius 3 km, maximum 5 km, no coordinates. Distances are
 rounded up to 100 m.
 
 ## Host context

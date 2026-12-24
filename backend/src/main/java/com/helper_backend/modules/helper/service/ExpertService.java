@@ -213,6 +213,11 @@ public class ExpertService {
 
 	public void location(UUID userId, ExpertRequests.Location req) {
 		require(userId, true);
+		limiter.hit("expert-location", userId.toString(), 120, java.time.Duration.ofMinutes(1));
+		// Exactly 0,0 is what a phone without a fix reports, not a place.
+		if (req.latitude() == 0 && req.longitude() == 0) {
+			return;
+		}
 		// A rough fix would place the expert wrongly, so it is ignored.
 		if (req.accuracyMeters() != null && req.accuracyMeters() > visit.gpsAccuracyMeters()) {
 			return;

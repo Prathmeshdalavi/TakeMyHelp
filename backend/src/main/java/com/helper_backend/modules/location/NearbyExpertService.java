@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.helper_backend.common.exception.ApiException;
 import com.helper_backend.common.exception.ErrorCode;
 import com.helper_backend.modules.auth.service.RateLimiter;
+import com.helper_backend.modules.zone.ZoneService;
 
 /**
  * Worker discovery for customers. Rules: default radius 3 km, never more than 5 km, only fresh and valid
@@ -34,10 +35,12 @@ public class NearbyExpertService {
 	private final RateLimiter limiter;
 	private final Clock clock;
 	private final Duration fresh;
+	private final ZoneService zones;
 
-	public NearbyExpertService(ExpertLocationSource source, RateLimiter limiter, Clock clock,
+	public NearbyExpertService(ExpertLocationSource source, ZoneService zones, RateLimiter limiter, Clock clock,
 			@Value("${platform.nearby.fresh-for:5m}") Duration fresh) {
 		this.source = source;
+		this.zones = zones;
 		this.limiter = limiter;
 		this.clock = clock;
 		this.fresh = fresh;
@@ -67,6 +70,8 @@ public class NearbyExpertService {
 				}).toList();
 		Map<String, Object> out = new LinkedHashMap<>();
 		out.put("radiusKm", radius);
+		// Whether a visit can be booked at this point, by the same rule booking applies.
+		out.put("serviceable", zones.serviceable(latitude, longitude));
 		out.put("experts", experts);
 		return out;
 	}

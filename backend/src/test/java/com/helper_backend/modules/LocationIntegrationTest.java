@@ -192,4 +192,57 @@ class LocationIntegrationTest extends IntegrationTestSupport {
 		money("/bookings", customerAt(null, null), "{\"kind\":\"INSTANT\",\"serviceTitle\":\"Cleaning\",\"minutes\":60}")
 				.fails(409, "SLOT_UNAVAILABLE");
 	}
+
+	@Test
+	void halfALocationAndAMissingPointAreRefused() {
+		Login customer = customer();
+		for (String half : List.of("\"latitude\":10", "\"longitude\":10")) {
+			post("/users/me/addresses", customer, "{\"label\":\"Other\",\"line1\":\"1 Road\",\"line2\":\"Town\"," + half + "}")
+					.fails(400, "VALIDATION_FAILED");
+		}
+		Login expert = newExpert();
+		for (String bad : List.of("\"NaN\"", "\"Infinity\"")) {
+			String point = "{\"latitude\":" + bad + ",\"longitude\":10}";
+			assertThat(put("/experts/me/location", expert, point).status()).as("worker " + bad).isEqualTo(400);
+			assertThat(post("/zones/waitlist", customer, point).status()).as("waitlist " + bad).isEqualTo(400);
+			assertThat(post("/users/me/addresses", customer, "{\"label\":\"Other\",\"line1\":\"1 Road\",\"line2\":\"Town\","
+					+ point.substring(1)).status()).as("address " + bad).isEqualTo(400);
+		}
+		post("/zones/waitlist", customer, "{}").fails(400, "VALIDATION_FAILED");
+		post("/zones/waitlist", customer, "{\"latitude\":10}").fails(400, "VALIDATION_FAILED");
+	}
+
+	@Test
+	void aWorkersZeroZeroPositionIsIgnored() {
+		Login expert = newExpert();
+		put("/experts/me/location", expert, "{\"latitude\":12,\"longitude\":77}").ok();
+		put("/experts/me/location", expert, "{\"latitude\":0,\"longitude\":0}").ok();
+		assertThat(jdbc.queryForObject("select latitude from experts where user_id = ?", Double.class, expert.id()))
+				.isEqualTo(12);
+	}
+
+	@Test
+	void dispatchIgnoresOldPositionsAndWorkersOnLeave() {
+		quietDispatch();
+		zone(lat, lon, 10);
+		Login admin = admin();
+		Login expert = onlineExpert(admin);
+		put("/experts/me/location", expert, "{\"latitude\":" + north(1) + ",\"longitude\":" + lon + "}").ok();
+		Login customer = customerAt(lat, lon);
+		String booking = instantBooking(customer, null);
+		payByWallet(customer, booking).ok();
+		String distance = "$.data[?(@.expertId == '" + expert.id() + "')].distanceKm";
+		String path = "/admin/bookings/" + booking + "/candidates";
+		assertThat(get(path, admin).ok().<List<Object>>at(distance)).hasSize(1).doesNotContainNull();
+
+		jdbc.update("update experts set location_at = now() - interval '1 day' where user_id = ?", expert.id());
+		assertThat(get(path, admin).ok().<List<Object>>at(distance)).containsExactly((Object) null);
+
+		jdbc.update("insert into leaves (expert_id, from_date, to_date, reason, status) "
+				+ "values (?, current_date - 1, current_date + 1, 'Sick', 'APPROVED')", expert.id());
+		assertThat(get(path, admin).ok().<List<Object>>at(distance)).isEmpty();
+		assertThat(isOffered(expert, booking)).isFalse();
+		jdbc.update("delete from leaves where expert_id = ?", expert.id());
+		assertThat(isOffered(expert, booking)).isTrue();
+	}
 }

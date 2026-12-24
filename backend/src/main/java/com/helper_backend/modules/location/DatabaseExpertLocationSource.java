@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.helper_backend.common.persistence.Db;
+import com.helper_backend.modules.booking.service.ScheduleRules;
 import com.helper_backend.modules.zone.ZoneService;
 
 /**
@@ -19,7 +20,7 @@ import com.helper_backend.modules.zone.ZoneService;
  * Without PostGIS the same rules run on a great-circle formula in SQL.
  *
  * <p>Eligible means: online, active, an active account, a valid and fresh position, not on a live visit,
- * not blocked either way, and inside one of the worker's service areas when the worker has any.
+ * not on approved leave today, not blocked either way, and inside one of the worker's service areas when the worker has any.
  */
 @Component
 public class DatabaseExpertLocationSource implements ExpertLocationSource {
@@ -36,8 +37,10 @@ public class DatabaseExpertLocationSource implements ExpertLocationSource {
 	private final Db db;
 	private final ZoneService zones;
 	private final Clock clock;
+	private final ScheduleRules schedule;
 
-	public DatabaseExpertLocationSource(Db db, ZoneService zones, Clock clock) {
+	public DatabaseExpertLocationSource(Db db, ZoneService zones, Clock clock, ScheduleRules schedule) {
+		this.schedule = schedule;
 		this.db = db;
 		this.zones = zones;
 		this.clock = clock;
@@ -73,12 +76,15 @@ public class DatabaseExpertLocationSource implements ExpertLocationSource {
 		}
 		sql.append(" AND NOT EXISTS (SELECT 1 FROM bookings x WHERE x.expert_id = e.user_id"
 				+ " AND x.status IN ('ASSIGNED', 'ARRIVED', 'IN_PROGRESS'))"
+				+ " AND NOT EXISTS (SELECT 1 FROM leaves l WHERE l.expert_id = e.user_id AND l.status = 'APPROVED'"
+				+ " AND ? BETWEEN l.from_date AND l.to_date)"
 				+ " AND NOT EXISTS (SELECT 1 FROM user_blocks k WHERE (k.blocker_id = ? AND k.blocked_id = e.user_id)"
 				+ " OR (k.blocker_id = e.user_id AND k.blocked_id = ?))"
 				+ " AND (NOT EXISTS (SELECT 1 FROM expert_zones z WHERE z.expert_id = e.user_id)"
 				+ " OR EXISTS (SELECT 1 FROM expert_zones z JOIN service_zones s ON s.id = z.zone_id AND s.active"
 				+ " WHERE z.expert_id = e.user_id AND CASE WHEN s.boundary_geojson IS NOT NULL"
 				+ " THEN zone_outline_covers(s.boundary_geojson, ?::float8, ?::float8) ELSE ");
+		args.add(schedule.today());
 		args.add(customer);
 		args.add(customer);
 		args.add(latitude);

@@ -1,7 +1,7 @@
 # Development roadmap
 
-The milestone names and their order are fixed by the project owner. Last reviewed 23 December 2026 on
-`feature/maps-module-integration`.
+The milestone names and their order are fixed by the project owner. Last reviewed 24 December 2026 on
+`feature/location-intelligence`.
 
 Statuses: COMPLETE (all criteria verified), PARTIAL, BLOCKED (needs access or approval), NOT STARTED, NOT VERIFIED.
 Criteria: PROVISIONAL means written from a task description and not yet confirmed by the owner. NOT DEFINED means
@@ -13,8 +13,8 @@ no acceptance criteria are on record.
 |---|---|---|---|---|
 | 1 | Complete Project Audit | COMPLETE | NOT DEFINED | Completion stated by the owner; NOT VERIFIED from this repository |
 | 2 | Production Environment Setup | PARTIAL | PROVISIONAL, see below | |
-| 3 | Google Maps Integration | NOT STARTED | NOT DEFINED | The main app mounts no map yet |
-| 4 | Backend & Location Intelligence | NOT VERIFIED | NOT DEFINED | A nearby-worker API exists |
+| 3 | Google Maps Integration | COMPLETE | NOT DEFINED | Closed by the owner for the Maps module; NOT VERIFIED here, and the main app mounts no map |
+| 4 | Backend & Location Intelligence | PARTIAL | Owner's objectives, see below | Backend done; the worker app sends no location |
 | 5 | Advanced Map Features | NOT VERIFIED | NOT DEFINED | |
 | 6 | Production Security & Performance | NOT VERIFIED | NOT DEFINED | |
 | 7 | Testing & Validation | NOT VERIFIED | NOT DEFINED | |
@@ -67,6 +67,21 @@ Not included: nothing uses `mapsHostApiProvider` yet, and no Maps package is a d
 3. A manual device check of location permission (allow, deny, deny permanently, location off).
 4. A decision on whether map rendering tests belong to milestone 3, since the main app has no map to test.
 
+## Milestone 4
+
+Criteria are the objectives the owner gave. Evidence: 281 backend tests with PostGIS 17 and without PostGIS
+(PostgreSQL 17), plus the location tests again after the last assertions were added.
+
+| Objective | Status | Evidence or gap |
+|---|---|---|
+| Location storage and PostGIS audit | DONE | Plain latitude and longitude columns; geography indexes built by `afterMigrate.sql` |
+| Nearby-worker spatial query | DONE | `DatabaseExpertLocationSource`, `NearbyExpertIntegrationTest` |
+| Availability-aware discovery | DONE | Approved leave excluded from search, offers and dispatch; dispatch ignores old positions |
+| Service area and serviceability | DONE | `ZoneService`; search answers `serviceable` |
+| Customer and worker coordinate validation | DONE | Half locations, `NaN` and out-of-range values refused; a worker's 0,0 ignored |
+| Secure, efficient APIs | DONE | Role checks, rate limits on search and worker location, no coordinates in search results |
+| Live worker positions reaching the backend | PENDING | No screen or service in `mobile/worker_app` calls `PUT /experts/me/location` |
+
 ## Next
 
-Milestone 3, Google Maps Integration. Not to be started until milestone 2 is accepted.
+Close the open items of milestones 2 and 4. Milestone 5 has no criteria yet.

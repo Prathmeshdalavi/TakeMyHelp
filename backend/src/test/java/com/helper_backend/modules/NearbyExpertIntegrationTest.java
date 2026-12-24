@@ -192,4 +192,21 @@ class NearbyExpertIntegrationTest extends IntegrationTestSupport {
 		}
 		assertThat(search(customer, "&radiusKm=NaN").status()).isEqualTo(400);
 	}
+
+	@Test
+	void workersOnApprovedLeaveTodayAreNotOffered() {
+		Login worker = workerAt(north(1), lon);
+		jdbc.update("insert into leaves (expert_id, from_date, to_date, reason, status) "
+				+ "values (?, current_date - 1, current_date + 1, 'Sick', 'PENDING')", worker.id());
+		assertThat(ids(search(customer(), ""))).contains(worker.id().toString());
+		jdbc.update("update leaves set status = 'APPROVED' where expert_id = ?", worker.id());
+		assertThat(ids(search(customer(), ""))).doesNotContain(worker.id().toString());
+	}
+
+	@Test
+	void theAnswerSaysWhetherThePointCanBeBooked() {
+		assertThat(search(customer(), "").ok().<Boolean>at("$.data.serviceable")).isFalse();
+		zone(lat, lon, 5);
+		assertThat(search(customer(), "").ok().<Boolean>at("$.data.serviceable")).isTrue();
+	}
 }
