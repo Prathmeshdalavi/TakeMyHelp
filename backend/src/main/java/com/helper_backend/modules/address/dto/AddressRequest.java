@@ -1,5 +1,6 @@
 package com.helper_backend.modules.address.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -17,6 +18,7 @@ public record AddressRequest(
 		@DecimalMin("-180") @DecimalMax("180") Double longitude) {
 
 	/** Half a location would pass the service-area check as no location at all. */
+	@Schema(hidden = true) // a validation rule, not a field of the request
 	@AssertTrue(message = "Give both latitude and longitude, or neither")
 	public boolean isLocationComplete() {
 		return (latitude == null) == (longitude == null);
