@@ -197,7 +197,12 @@ class PushNotificationIntegrationTest extends IntegrationTestSupport {
 		for (int i = 0; i < 60; i++) {
 			get("/zones/check?latitude=19&longitude=73", c).ok();
 		}
-		assertThat(get("/zones/check?latitude=19&longitude=73", c).status()).isEqualTo(429);
+		// The window is a clock minute, which may turn over part way: keep going until one window is full.
+		int status = 200;
+		for (int i = 0; i < 61 && status == 200; i++) {
+			status = get("/zones/check?latitude=19&longitude=73", c).status();
+		}
+		assertThat(status).isEqualTo(429);
 	}
 
 	@Test
