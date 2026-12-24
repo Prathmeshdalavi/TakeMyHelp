@@ -38,8 +38,32 @@ The worker app shows no map, and none of the documentation asks for one, so none
 ## Test results
 
 Backend 306 passed. Dashboard 96 unit tests, 36 browser tests (1 skipped). Customer app 108 passed (2 skipped),
-worker app 100 passed (2 skipped), host package 10 passed. Maps module: 194 web tests, 13 dashboard-loader
-integration tests and 46 Flutter tests. The browser tests run with maps off.
+worker app 100 passed (2 skipped), host package 10 passed. The browser tests run with maps off. Maps module: 194 web tests, 13 dashboard-loader
+integration tests and 46 Flutter tests.
+
+## Real-map attempt after the key was updated (24 December 2026)
+
+The owner reported that localhost referrers had been added. The dashboard and remote were rebuilt and served as in
+production (same-origin remote, the maps Content-Security-Policy, `Referrer-Policy: strict-origin-when-cross-origin`)
+and tried at `http://localhost:5173/zones`, then the module preview at `http://localhost:5174/`, several minutes
+apart. Google answered **`RefererNotAllowedMapError`** every time, naming exactly those addresses. The Maps script
+itself loads and no Content-Security-Policy violation was reported, so the referrer list of the key the build uses is
+what is missing. No tiles, markers or drawing could be observed, so V1 stays BLOCKED.
+
+In Google Cloud: **APIs & Services, Credentials**, open the browser key whose value matches
+`VITE_GOOGLE_MAPS_BROWSER_KEY` in the module's `apps/web/.env.local` (check that it is the same project and key that
+was edited), choose **Application restrictions: Websites**, add `http://localhost:5173/*` and
+`http://localhost:5174/*`, and **Save**. A change can take a few minutes.
+
+No Android phone was connected and no Android Maps key is configured, so the customer picker has not been tried on a
+real map either.
+
+The console also shows one uncaught `TypeError` (`getRootNode` of undefined) next to each refusal. The page's own
+error handlers never receive it, which suggests it is thrown inside Google's script after the refusal; check that it is
+gone once the key is accepted.
+
+The Maps module's CI now compares against `integration/milestone-4` (it compared against the outdated
+`feature/maps-module-integration`) and passes. Move it to `main` after PR #6 is merged.
 
 ## What unblocks V1 to V3
 
