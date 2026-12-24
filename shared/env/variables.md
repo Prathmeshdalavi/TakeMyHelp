@@ -2,7 +2,7 @@
 
 | Variable | Used by | Notes |
 |---|---|---|
-| `DB_URL` | backend | JDBC URL. Dev default `jdbc:postgresql://localhost:5432/helper_app`. Required in prod. |
+| `DB_URL` | backend | JDBC URL. Dev default `jdbc:postgresql://localhost:5432/takemyhelp`. Required in prod. |
 | `DB_USERNAME` / `DB_PASSWORD` | backend, compose | Dev default `hercare` / `hercare_dev_password` (`DB_USER` still accepted in dev). Required in prod. |
 | `DB_POOL_SIZE` | backend | Connection pool size, default 20. |
 | `DB_NAME` / `DB_PORT` | docker compose | Local PostgreSQL container. |

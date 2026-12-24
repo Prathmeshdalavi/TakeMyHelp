@@ -27,3 +27,22 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
+
+  # The host side of the Maps contract (mobile/packages/takemyhelp_maps_host): plain Dart, no Flutter code.
+  # It runs on the Dart that ships with the same Flutter version. Its lock file is not committed, as is
+  # usual for a library, so this uses a plain pub get.
+  maps-host:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/takemyhelp_maps_host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - run: dart analyze
+      - run: dart test

@@ -21,6 +21,7 @@ import com.helper_backend.common.persistence.Db;
 import com.helper_backend.common.storage.FileStore;
 import com.helper_backend.common.util.Money;
 import com.helper_backend.modules.ledger.LedgerService;
+import com.helper_backend.modules.notification.NotificationService;
 import com.helper_backend.modules.onboarding.OnboardingService;
 import com.helper_backend.config.Geo;
 import com.helper_backend.config.VisitProperties;
@@ -61,12 +62,15 @@ public class JobService {
 	private final Clock clock;
 
 	private final LedgerService ledger;
+	private final NotificationService notifications;
 	private final OnboardingService onboarding;
 	private final VisitProperties visit;
 
 	public JobService(Db db, ExpertService experts, FileStore files, BookingLog bookingLog, ScheduleRules schedule,
 			RateLimiter limiter, Audit audit, Clock clock, LedgerService ledger, OnboardingService onboarding,
-			VisitProperties visit, ConfigurationService configuration, SettingCatalog settings, PricingService pricing) {
+			VisitProperties visit, ConfigurationService configuration, SettingCatalog settings, PricingService pricing,
+			NotificationService notifications) {
+		this.notifications = notifications;
 		this.configuration = configuration;
 		this.settings = settings;
 		this.pricing = pricing;
@@ -95,7 +99,18 @@ public class JobService {
 		if (!e.bool("online") || liveJob(expert) != null) {
 			return null;
 		}
+		// Leave approved after the expert went online still counts.
+		if (db.count("SELECT count(*) FROM leaves WHERE expert_id = ? AND status = 'APPROVED' "
+				+ "AND ? BETWEEN from_date AND to_date", expert, schedule.today()) > 0) {
+			return null;
+		}
 		ConfigSnapshot config = configuration.current();
+		// New work goes only to someone whose position is current. A phone that has stopped sharing, or has
+		// closed the app, cannot say so itself, so the server decides this.
+		if (db.count("SELECT count(*) FROM experts WHERE user_id = ? AND latitude IS NOT NULL AND location_at > ?",
+				expert, now.minusSeconds(config.get(settings.locationFreshSeconds))) == 0) {
+			return null;
+		}
 		int dailyLimit = config.get(settings.maxDailyMinutes);
 		long workedToday = dailyLimit == 0 ? 0 : db.count("SELECT coalesce(sum(minutes + extra_minutes), 0) FROM bookings "
 				+ "WHERE expert_id = ? AND status = 'COMPLETED' AND completed_at >= ?", expert,
@@ -139,9 +154,14 @@ public class JobService {
 		}
 		Db.Row b = due.get();
 		UUID offerId = UUID.randomUUID();
-		db.update("INSERT INTO job_offers (id, booking_id, expert_id, status, pay_paise, expires_at) "
-				+ "VALUES (?, ?, ?, 'PENDING', ?, ?)", offerId, b.uuid("id"), expert,
-				pricing.workerPay(b, expert, experts.level(expert), false), now.plusSeconds(config.get(settings.offerTtlSeconds)));
+		// Another request may have made an offer for this visit or this expert a moment ago.
+		if (db.update("INSERT INTO job_offers (id, booking_id, expert_id, status, pay_paise, expires_at) "
+				+ "VALUES (?, ?, ?, 'PENDING', ?, ?) ON CONFLICT DO NOTHING", offerId, b.uuid("id"), expert,
+				pricing.workerPay(b, expert, experts.level(expert), false),
+				now.plusSeconds(config.get(settings.offerTtlSeconds))) == 0) {
+			return null;
+		}
+		notifications.event(expert, "JOB_OFFER", b.str("service_title"), b.uuid("id"), offerId.toString());
 		return offerView(db.require("Offer", "SELECT * FROM job_offers WHERE id = ?", offerId));
 	}
 
@@ -191,7 +211,7 @@ public class JobService {
 		return job(expert, id);
 	}
 
-	/** Checked only when a fresh position is known: the worker app does not send location yet. */
+	/** Checked only when a fresh position is known: a phone without a fix must not block the visit. */
 	private void requireAtTheDoor(UUID expert, Db.Row booking) {
 		if (booking.dbl("latitude") == null) {
 			return;

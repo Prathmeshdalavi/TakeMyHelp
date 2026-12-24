@@ -1,7 +1,7 @@
 # Shared by db-backup.ps1, db-backup-verify.ps1 and db-restore.ps1. Dot-source it.
 #
 # Backups are encrypted with GnuPG (OpenPGP, AES-256, integrity protected), so they can be opened on
-# any machine with gpg and the passphrase:  gpg --decrypt helper_app.dump.gpg > helper_app.dump
+# any machine with gpg and the passphrase:  gpg --decrypt takemyhelp.dump.gpg > takemyhelp.dump
 # The passphrase comes from $env:BACKUP_PASSPHRASE. It is never put on a command line or on disk:
 # it is written to gpg's standard input, ahead of the data.
 # Readable data is never written to disk either: pg_dump, tar and pg_restore are piped through gpg.

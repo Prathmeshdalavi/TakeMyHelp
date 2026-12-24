@@ -222,6 +222,8 @@ public abstract class IntegrationTestSupport {
 			put("/admin/kyc/" + e.id() + "/" + doc, admin, "{\"status\":\"verified\"}").ok();
 		}
 		put("/experts/me/availability", e, "{\"online\":true}").ok();
+		// As the worker app does: without a current position no work is offered.
+		put("/experts/me/location", e, "{\"latitude\":19.0330,\"longitude\":73.0297}").ok();
 		return e;
 	}
 

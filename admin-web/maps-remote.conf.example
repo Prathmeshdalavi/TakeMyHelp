@@ -1,0 +1,12 @@
+# Serves the independently deployed Maps Remote from this site, at /maps-remote/. Same origin means the
+# default Content-Security-Policy already allows it and no CORS is needed.
+#
+# To enable: copy this file to a name ending in .conf, mount it at /etc/nginx/maps-remote.d/ in the
+# admin-web container, and set VITE_MAPS_REMOTE_URL=/maps-remote/remoteEntry.js when building the image.
+# The upstream host must be resolvable when nginx starts. Do not add add_header lines here: a location
+# with its own add_header drops the security headers declared at the server level.
+location /maps-remote/ {
+  proxy_pass http://maps-remote:80/;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-Proto $forwarded_proto;
+}

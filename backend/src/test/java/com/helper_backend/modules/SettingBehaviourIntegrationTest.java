@@ -95,10 +95,12 @@ class SettingBehaviourIntegrationTest extends IntegrationTestSupport {
 		removeOverrides();
 
 		jdbc.update("update bookings set updated_at = now() where id = ?::uuid", booking);
-		place(expert, 12.036, 120); // two minutes old: not trusted with the shipped 60 seconds
+		place(expert, 12.0, 120); // two minutes old: not current with the shipped 60 seconds
+		assertThat(offer(expert)).isNull();
+		set("allocation.location-fresh-seconds", "600");
 		assertThat(offer(expert)).isEqualTo(booking);
 		forgetOffers(booking);
-		set("allocation.location-fresh-seconds", "600");
+		place(expert, 12.036, 120); // trusted now, and too far
 		assertThat(offer(expert)).isNull();
 	}
 
@@ -703,7 +705,7 @@ class SettingBehaviourIntegrationTest extends IntegrationTestSupport {
 					+ "order by created_at desc limit 1", String.class, customer.id(), type)).isEqualTo("Changed " + key);
 			checked++;
 		}
-		assertThat(checked).isEqualTo(39);
+		assertThat(checked).isEqualTo(42);
 	}
 
 	// ---------------------------------------------------------------- helpers

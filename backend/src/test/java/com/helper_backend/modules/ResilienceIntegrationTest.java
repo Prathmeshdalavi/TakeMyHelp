@@ -57,7 +57,7 @@ class ResilienceIntegrationTest extends IntegrationTestSupport {
 		quietDispatch();
 		Login customer = customer();
 		topUp(customer, 500);
-		doThrow(new IllegalStateException("provider down")).when(push).send(any(), any(), any());
+		doThrow(new IllegalStateException("provider down")).when(push).send(any(), any(), any(), any(), any());
 		String booking = instantBooking(customer, null);
 		payByWallet(customer, booking).ok();
 		jdbc.update("update notification_outbox set next_attempt_at = now() where status = 'PENDING'");

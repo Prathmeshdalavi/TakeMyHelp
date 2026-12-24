@@ -1,12 +1,15 @@
 # Local PostgreSQL:            docker compose up -d
 # PostgreSQL plus the backend: set SPRING_PROFILES_ACTIVE=dev (in .env), then
 #                              docker compose --profile app up -d --build
+# Fixed project name: volumes keep the same names even if the folder is renamed.
+name: helper_app
+
 services:
   postgres:
     # Another version (for example postgis/postgis:17-3.5) needs its own volume: add -p hercare-verify.
     image: ${POSTGRES_IMAGE:-postgres:16-alpine}
     environment:
-      POSTGRES_DB: ${DB_NAME:-helper_app}
+      POSTGRES_DB: ${DB_NAME:-takemyhelp}
       POSTGRES_USER: ${DB_USERNAME:-hercare}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-hercare_dev_password}
     ports:
@@ -15,7 +18,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hercare} -d ${DB_NAME:-helper_app}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hercare} -d ${DB_NAME:-takemyhelp}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -32,7 +35,7 @@ services:
     environment:
       # No default: the backend refuses to start until a profile is named.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
-      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-helper_app}
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-takemyhelp}
       DB_USERNAME: ${DB_USERNAME:-hercare}
       DB_PASSWORD: ${DB_PASSWORD:-hercare_dev_password}
       STORAGE_DIR: /app/storage
