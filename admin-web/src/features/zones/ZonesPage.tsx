@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Checkbox, Form, Input, InputNumber, Space, Table, Tabs, Tag } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/api/client";
 import { StatusTag } from "@/components/cells";
 import { ConfirmButton } from "@/components/Confirm";
@@ -16,7 +16,7 @@ import { MapsRemote } from "@/features/maps/MapsRemote";
 import { resolveMapsRemote } from "@/features/maps/remoteUrl";
 import { SettingsTable } from "@/features/settings/SettingsTable";
 import { useAction } from "@/hooks/useAction";
-import { boundaryProblem } from "./boundary";
+import { boundaryProblem, outlineFromText, textFromOutline } from "./boundary";
 
 interface Zone {
   id: string;
@@ -81,8 +81,23 @@ function ZoneFields() {
   );
 }
 
-function BoundaryEditor({ zone }: { zone: Zone }) {
+/** The outline being edited, as the map draws it, and how the map writes it back. */
+interface Drawing {
+  corners: LatLng[];
+  change: (corners: LatLng[]) => void;
+}
+
+function BoundaryEditor({ zone, onDrawing }: { zone: Zone; onDrawing: (drawing: Drawing | null) => void }) {
   const can = useCan();
+  const writable = can("zones:write");
+  const [form] = Form.useForm<{ boundary: string }>();
+  const text = Form.useWatch("boundary", form);
+  useEffect(() => {
+    const corners = writable && text !== undefined ? outlineFromText(text) : null;
+    onDrawing(corners && { corners, change: (next) => form.setFieldValue("boundary", textFromOutline(next)) });
+  }, [text, writable, form, onDrawing]);
+  // Closing the editor takes its outline off the map.
+  useEffect(() => () => onDrawing(null), [onDrawing]);
   const detail = useQuery({
     queryKey: ["zones", zone.id],
     queryFn: () => api.get<Zone & { boundary: unknown }>(`/admin/zones/${zone.id}`),
@@ -97,6 +112,7 @@ function BoundaryEditor({ zone }: { zone: Zone }) {
       {(data) => (
         <Form<{ boundary: string }>
           name="boundary"
+          form={form}
           key={JSON.stringify(data.boundary)}
           layout="vertical"
           initialValues={{
@@ -179,6 +195,9 @@ export function ZonesPage() {
 
   const mapOn = resolveMapsRemote(env.mapsRemoteUrl, window.location.origin).enabled;
 
+  // The open boundary text is also what the map draws.
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+
   const list = (
     <div className="stack">
       {zones.data && (
@@ -188,6 +207,7 @@ export function ZonesPage() {
             zones: zones.data.map(toShape),
             selectedZoneId: editing ?? null,
             onSelectZone: (id) => setEditing(id ?? undefined),
+            ...(drawing && { boundaryDraft: drawing.corners, onBoundaryDraftChange: drawing.change }),
           }}
           fallback={null}
         />
@@ -276,7 +296,7 @@ export function ZonesPage() {
       </div>
       {zones.data?.some((z) => z.id === editing) && (
         <Card size="small">
-          <BoundaryEditor key={editing} zone={zones.data.find((z) => z.id === editing)!} />
+          <BoundaryEditor key={editing} zone={zones.data.find((z) => z.id === editing)!} onDrawing={setDrawing} />
         </Card>
       )}
       <LocationCheck />

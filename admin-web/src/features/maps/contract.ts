@@ -15,7 +15,7 @@ export interface LatLng {
   longitude: number;
 }
 
-/** A service zone as the host has it. boundaryGeoJson is a GeoJSON Polygon string, longitude first. */
+/** A service zone as the host has it. boundaryGeoJson is a GeoJSON Polygon or MultiPolygon string, longitude first. */
 export interface ZoneShape extends LatLng {
   id: string;
   name: string;
@@ -66,6 +66,13 @@ export interface ZoneMapProps extends MapsHostProps {
   zones: readonly ZoneShape[];
   selectedZoneId?: string | null;
   onSelectZone?: (zoneId: string | null) => void;
+  /**
+   * Draws the selected zone's outline on the map: the corners in order, not repeating the first. Both
+   * are optional and were added within version 1: a remote that does not know them stays read-only.
+   * The host holds the draft and saves it; the remote never writes.
+   */
+  boundaryDraft?: readonly LatLng[] | null;
+  onBoundaryDraftChange?: (path: LatLng[]) => void;
 }
 
 export interface MapsComponentProps {

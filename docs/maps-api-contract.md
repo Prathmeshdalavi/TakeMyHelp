@@ -29,9 +29,11 @@ interface LocationPickerProps extends MapsHostProps {
 }
 interface ZoneMapProps extends MapsHostProps {
   zones: ReadonlyArray<{ id: string; name: string; latitude: number; longitude: number; radiusKm: number;
-                         active: boolean; boundaryGeoJson?: string | null }>;   // GeoJSON Polygon, longitude first
+                         active: boolean; boundaryGeoJson?: string | null }>;   // GeoJSON Polygon or MultiPolygon, longitude first
   selectedZoneId?: string | null;
   onSelectZone?: (zoneId: string | null) => void;
+  boundaryDraft?: readonly LatLng[] | null;               // optional: corners being drawn, not closed
+  onBoundaryDraftChange?: (path: LatLng[]) => void;       // optional: given together with boundaryDraft
 }
 ```
 
