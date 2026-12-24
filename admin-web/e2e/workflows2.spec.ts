@@ -302,7 +302,8 @@ test("marketing edits a coupon, activates it and deactivates it", async ({ brows
   await confirm(page);
   await coupon.getByRole("button", { name: "Deactivate" }).click();
   await confirm(page);
-  await expect(coupon.getByRole("button", { name: "Activate" })).toBeVisible();
+  // Exact, or "Deactivate" matches too and the database is read before the change is saved.
+  await expect(coupon.getByRole("button", { name: "Activate", exact: true })).toBeVisible();
   expect(sql("SELECT active FROM coupons WHERE code = 'EDITME'")).toBe("f");
   expect(marketing.failures).toEqual([]);
   await marketing.close();
