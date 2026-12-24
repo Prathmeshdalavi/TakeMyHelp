@@ -30,7 +30,7 @@ The four sub-milestones are the owner's. Every acceptance criterion below is PRO
 
 Provisional criteria: the dashboard can load a remote module with shared React, falls back safely, and passes its
 checks. Evidence: `admin-web/src/features/maps/`, unit tests, typecheck, lint, build; CI on PR #4.
-Not included: no page renders `LocationField` or `ZoneMap` yet.
+Since then the zones page renders `LocationField` and `ZoneMap` (off by default). Not verified against the real Maps remote.
 
 ### 2B Flutter package alignment: COMPLETE (previously completed)
 

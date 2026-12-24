@@ -99,6 +99,8 @@ class LocationIntegrationTest extends IntegrationTestSupport {
 		String drawn = zone(lat, lon, 1);
 		outline(drawn, ring(lat, lon, 0.1), ring(lat, lon, 0.02)).ok();
 		assertThat(zoneAt(lat + 0.05, lon)).isEqualTo(drawn); // inside the outline, far outside the 1 km circle
+		// The dashboard map draws from the list, so the outline has to be in it.
+		assertThat(get("/admin/zones", admin()).ok().body()).contains("\"boundaryGeoJson\":\"{");
 		assertThat(zoneAt(lat, lon)).isNull(); // in the hole
 		assertThat(zoneAt(lat + 0.15, lon)).isNull();
 

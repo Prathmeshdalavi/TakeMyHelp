@@ -69,5 +69,5 @@ apps keep their current address and location screens when `MAPS_ENABLED` is `fal
 ## What this phase did not do
 
 No change to authentication, the database, backend APIs, bookings or business logic. No Redis and no
-WebSocket. Wiring `LocationField` into `ZonesPage` or the Flutter address screens is a follow-up once the
+WebSocket. `ZonesPage` now renders `LocationField` and `ZoneMap`, tested with a stand-in remote only. Wiring the Flutter address screens is a follow-up once the
 real remote exists, so it can be tried against it.

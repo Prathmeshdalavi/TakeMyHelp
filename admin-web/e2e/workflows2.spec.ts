@@ -199,8 +199,8 @@ test("a zone is edited, activated, given a boundary and approved by a super admi
   await page.getByRole("button", { name: "Add zone" }).click();
   await dialog(page).getByLabel("Zone name").fill("Test Nashik");
   await dialog(page).getByLabel("City").fill("Nashik");
-  await dialog(page).getByLabel("Centre latitude").fill("19.99");
-  await dialog(page).getByLabel("Centre longitude").fill("73.79");
+  await dialog(page).getByLabel("Latitude").fill("19.99");
+  await dialog(page).getByLabel("Longitude").fill("73.79");
   await dialog(page).getByLabel("Radius (km)").fill("4");
   await dialog(page).getByRole("button", { name: "Save" }).click();
   const zone = row(page, "Test Nashik");

@@ -1,0 +1,91 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { App } from "antd";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ZoneMapProps } from "@/features/maps/contract";
+
+const state = vi.hoisted(() => ({ url: "", load: vi.fn(), get: vi.fn(), put: vi.fn() }));
+vi.mock("@/config/env", () => ({
+  env: {
+    apiBaseUrl: "/api/v1",
+    get mapsRemoteUrl() {
+      return state.url;
+    },
+  },
+}));
+vi.mock("@/features/maps/loader", () => ({ loadMapsComponent: state.load }));
+vi.mock("@/api/client", async (original) => ({
+  ...(await original<typeof import("@/api/client")>()),
+  api: { get: state.get, put: state.put, post: vi.fn() },
+}));
+
+import { useSession } from "@/features/auth/store";
+import { ZonesPage } from "./ZonesPage";
+
+const zone = {
+  id: "z1",
+  name: "Thane",
+  city: "Mumbai",
+  latitude: 19.2,
+  longitude: 72.97,
+  radiusKm: 5,
+  active: true,
+  boundaryStatus: "PROVISIONAL",
+  drawn: true,
+  boundaryGeoJson: '{"type":"Polygon","coordinates":[]}',
+};
+
+const show = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <App>
+        <MemoryRouter>
+          <ZonesPage />
+        </MemoryRouter>
+      </App>
+    </QueryClientProvider>,
+  );
+
+beforeEach(() => {
+  state.url = "";
+  state.load.mockReset();
+  state.get.mockReset().mockResolvedValue([zone]);
+  state.put.mockReset().mockResolvedValue(null);
+  useSession.setState({ me: { id: "1", role: "OPERATIONS", permissions: ["zones:read", "zones:write"] } });
+});
+
+describe("ZonesPage maps", () => {
+  it("without a map, edits the centre as coordinates and saves them", async () => {
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    const latitude = screen.getAllByLabelText("Latitude").at(-1)!;
+    expect(latitude).toHaveValue("19.2000");
+    fireEvent.change(latitude, { target: { value: "19.3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() =>
+      expect(state.put).toHaveBeenCalledWith("/admin/zones", {
+        name: "Thane",
+        city: "Mumbai",
+        latitude: 19.3,
+        longitude: 72.97,
+        radiusKm: 5,
+        active: true,
+      }),
+    );
+    expect(state.load).not.toHaveBeenCalled();
+    expect(screen.getByText(/no map provider is connected/)).toBeInTheDocument();
+  });
+
+  it("gives the remote map every zone with its drawn outline", async () => {
+    state.url = "/maps-remote/remoteEntry.js";
+    state.load.mockImplementation(async (name: string) =>
+      name === "ZoneMap"
+        ? ({ zones }: ZoneMapProps) => <div>map of {zones.map((z) => `${z.name} ${z.boundaryGeoJson}`)}</div>
+        : () => null,
+    );
+    show();
+    expect(await screen.findByText(`map of Thane ${zone.boundaryGeoJson}`)).toBeInTheDocument();
+    expect(screen.queryByText(/no map provider is connected/)).not.toBeInTheDocument();
+  });
+});

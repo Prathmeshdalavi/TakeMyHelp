@@ -7,8 +7,13 @@ import { ConfirmButton } from "@/components/Confirm";
 import { FormModal } from "@/components/FormModal";
 import { Load, Page } from "@/components/Page";
 import { RecordTable } from "@/components/RecordTable";
+import { env } from "@/config/env";
 import { useCan } from "@/features/auth/permissions";
 import { useSession } from "@/features/auth/store";
+import type { LatLng, ZoneShape } from "@/features/maps/contract";
+import { LocationField } from "@/features/maps/LocationField";
+import { MapsRemote } from "@/features/maps/MapsRemote";
+import { resolveMapsRemote } from "@/features/maps/remoteUrl";
 import { SettingsTable } from "@/features/settings/SettingsTable";
 import { useAction } from "@/hooks/useAction";
 import { boundaryProblem } from "./boundary";
@@ -23,9 +28,32 @@ interface Zone {
   active: boolean;
   boundaryStatus: string;
   drawn: boolean;
+  boundaryGeoJson: string | null;
 }
 
 type ZoneInput = Pick<Zone, "name" | "city" | "latitude" | "longitude" | "radiusKm" | "active">;
+/** The dialog holds the centre as one point, which is what the map picker reports. */
+type ZoneForm = Omit<ZoneInput, "latitude" | "longitude"> & { location: LatLng };
+
+const toInput = ({ location, ...zone }: ZoneForm): ZoneInput => ({ ...zone, ...location });
+const toForm = ({ name, city, latitude, longitude, radiusKm, active }: ZoneInput): ZoneForm => ({
+  name,
+  city,
+  radiusKm,
+  active,
+  location: { latitude, longitude },
+});
+const toShape = ({ id, name, latitude, longitude, radiusKm, active, boundaryGeoJson }: Zone): ZoneShape => ({
+  id,
+  name,
+  latitude,
+  longitude,
+  radiusKm,
+  active,
+  boundaryGeoJson,
+});
+/** Form.Item supplies value and onChange to the field inside it. */
+const fromForm = {} as { value: LatLng | null; onChange: (value: LatLng | null) => void };
 
 function ZoneFields() {
   return (
@@ -40,11 +68,8 @@ function ZoneFields() {
       >
         <Input maxLength={40} />
       </Form.Item>
-      <Form.Item name="latitude" label="Centre latitude" rules={[{ required: true }]}>
-        <InputNumber min={-90} max={90} style={{ width: "100%" }} />
-      </Form.Item>
-      <Form.Item name="longitude" label="Centre longitude" rules={[{ required: true }]}>
-        <InputNumber min={-180} max={180} style={{ width: "100%" }} />
+      <Form.Item name="location" label="Centre" rules={[{ required: true, message: "Enter both latitude and longitude" }]}>
+        <LocationField {...fromForm} />
       </Form.Item>
       <Form.Item name="radiusKm" label="Radius (km)" rules={[{ required: true }]}>
         <InputNumber min={0.1} max={50} style={{ width: "100%" }} />
@@ -118,12 +143,9 @@ function LocationCheck() {
   );
   return (
     <Card size="small" title="Is a location served?">
-      <Form<{ latitude: number; longitude: number }> name="location-check" layout="inline" onFinish={(v) => lookup.mutate(v)}>
-        <Form.Item name="latitude" label="Latitude" rules={[{ required: true }]}>
-          <InputNumber min={-90} max={90} />
-        </Form.Item>
-        <Form.Item name="longitude" label="Longitude" rules={[{ required: true }]}>
-          <InputNumber min={-180} max={180} />
+      <Form<{ location: LatLng }> name="location-check" layout="inline" onFinish={(v) => lookup.mutate({ ...v.location })}>
+        <Form.Item name="location" rules={[{ required: true, message: "Enter both latitude and longitude" }]}>
+          <LocationField {...fromForm} />
         </Form.Item>
         <Button htmlType="submit" loading={lookup.isPending}>
           Check
@@ -155,8 +177,21 @@ export function ZonesPage() {
     invalidate: ["zones", "records"],
   });
 
+  const mapOn = resolveMapsRemote(env.mapsRemoteUrl, window.location.origin).enabled;
+
   const list = (
     <div className="stack">
+      {zones.data && (
+        <MapsRemote
+          name="ZoneMap"
+          props={{
+            zones: zones.data.map(toShape),
+            selectedZoneId: editing ?? null,
+            onSelectZone: (id) => setEditing(id ?? undefined),
+          }}
+          fallback={null}
+        />
+      )}
       <div className="panel">
         <Load query={zones} empty="No zones yet">
           {(rows) => (
@@ -190,12 +225,12 @@ export function ZonesPage() {
                     <Space wrap>
                       {can("zones:write") && (
                         <>
-                          <FormModal<ZoneInput>
+                          <FormModal<ZoneForm>
                             trigger="Edit"
                             title={`Edit ${z.name}`}
                             buttonProps={{ size: "small" }}
-                            initial={z}
-                            onSubmit={(v) => save.mutateAsync(v)}
+                            initial={toForm(z)}
+                            onSubmit={(v) => save.mutateAsync(toInput(v))}
                           >
                             <ZoneFields />
                           </FormModal>
@@ -253,24 +288,26 @@ export function ZonesPage() {
       title="Cities and zones"
       actions={
         can("zones:write") && (
-          <FormModal<ZoneInput>
+          <FormModal<ZoneForm>
             trigger="Add zone"
             title="Add zone"
             buttonProps={{ type: "primary" }}
             initial={{ active: false }}
-            onSubmit={(v) => save.mutateAsync(v)}
+            onSubmit={(v) => save.mutateAsync(toInput(v))}
           >
             <ZoneFields />
           </FormModal>
         )
       }
     >
-      <Alert
-        type="info"
-        showIcon
-        className="gap-bottom"
-        title="There is no interactive map: no map provider is connected. Zones are edited with coordinates and GeoJSON."
-      />
+      {!mapOn && (
+        <Alert
+          type="info"
+          showIcon
+          className="gap-bottom"
+          title="There is no interactive map: no map provider is connected. Zones are edited with coordinates and GeoJSON."
+        />
+      )}
       <Tabs
         destroyOnHidden
         items={[

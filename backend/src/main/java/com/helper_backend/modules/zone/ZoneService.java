@@ -110,7 +110,8 @@ public class ZoneService {
 	public List<Map<String, Object>> list() {
 		return db.json("SELECT id AS \"id\", name AS \"name\", city AS \"city\", latitude AS \"latitude\", "
 				+ "longitude AS \"longitude\", radius_km AS \"radiusKm\", active AS \"active\", "
-				+ "boundary_status AS \"boundaryStatus\", boundary_geojson IS NOT NULL AS \"drawn\" FROM service_zones "
+				+ "boundary_status AS \"boundaryStatus\", boundary_geojson IS NOT NULL AS \"drawn\", "
+				+ "boundary_geojson AS \"boundaryGeoJson\" FROM service_zones "
 				+ "ORDER BY city, name");
 	}
 

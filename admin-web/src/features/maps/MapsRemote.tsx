@@ -65,7 +65,7 @@ export function MapsRemote<K extends MapsComponentName>({ name, props, fallback 
   if (status === "failed" || !Remote) {
     return (
       <>
-        <Alert type="warning" showIcon style={{ marginBottom: 8 }} message="The map is unavailable right now." description="You can still enter the location by hand." />
+        <Alert type="warning" showIcon style={{ marginBottom: 8 }} message="The map is unavailable right now." description={name === "ZoneMap" ? "Zones are still listed and edited on this page." : "You can still enter the location by hand."} />
         {fallback}
       </>
     );
