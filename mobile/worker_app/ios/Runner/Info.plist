@@ -4,6 +4,14 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>To photograph your documents and the home before and after a job.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>While you are online, your location is used to offer you jobs nearby and to check you have arrived, including when the app is in the background or your phone is locked. It stops when you go offline or sign out.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>While you are online, your location is used to offer you jobs nearby and to check you have arrived, including when the app is in the background or your phone is locked. It stops when you go offline or sign out.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
