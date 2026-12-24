@@ -18,6 +18,7 @@ sql -d hercare_test -c 'create database hercare_smoke owner hercare_smoke'
   umask 077
   cat > "$work/ok.env" <<EOF
 DB_URL=jdbc:postgresql://localhost:5432/hercare_smoke
+DB_NAME=hercare_smoke
 DB_USERNAME=hercare_smoke
 DB_PASSWORD=$password
 JWT_SECRET=$(openssl rand -hex 32)
@@ -33,6 +34,15 @@ if timeout 120 docker run --rm --network host --env-file "$work/bad.env" "$image
   fail "The container started with a development secret"
 fi
 grep -q "Unsafe configuration" "$work/bad.log" || { tail -40 "$work/bad.log"; fail "It stopped, but not because of the startup guard"; }
+
+# It also refuses to build a schema in an empty database it was not told to initialise.
+if timeout 120 docker run --rm --network host --env-file "$work/ok.env" "$image" > "$work/empty.log" 2>&1; then
+  fail "The container started on an empty database without DB_ALLOW_INITIALIZE"
+fi
+grep -q "Not touching the database" "$work/empty.log" || { tail -40 "$work/empty.log"; fail "It stopped, but not because of the database guard"; }
+[ "$(sql -d hercare_smoke -c "select count(*) from information_schema.tables where table_schema = 'public'")" = 0 ] \
+  || fail "The refused start changed the database"
+echo 'DB_ALLOW_INITIALIZE=true' >> "$work/ok.env"
 
 # The slim runtime image must be able to shape Devanagari for PDF reports.
 docker run --rm --entrypoint java "$image" -Djava.awt.headless=true -cp /app/app.jar \

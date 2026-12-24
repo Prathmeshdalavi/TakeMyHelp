@@ -39,6 +39,9 @@ services:
       DB_USERNAME: ${DB_USERNAME:-hercare}
       DB_PASSWORD: ${DB_PASSWORD:-hercare_dev_password}
       STORAGE_DIR: /app/storage
+      DB_NAME: ${DB_NAME:-takemyhelp}
+      # Only for the first start of a new production or staging installation.
+      DB_ALLOW_INITIALIZE: ${DB_ALLOW_INITIALIZE:-false}
       ADMIN_PHONES: ${ADMIN_PHONES:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
     ports:

@@ -18,6 +18,8 @@ class StartupSafetyTest {
 		p.put("app.otp.pepper", "Mn4Bv7Cx1Za5Sd9Fg3Hj6Kl2Po8Iu0Yt4Re");
 		p.put("platform.data.encryption-key", "Qw2Er5Ty8Ui1Op4As7Df0Gh3Jk6Lz9Xc2Vb");
 		p.put("spring.datasource.password", "pL9-strong-database-password");
+		p.put("spring.datasource.url", "jdbc:postgresql://db:5432/takemyhelp?sslmode=verify-full");
+		p.put("platform.db.name", "takemyhelp");
 		return p;
 	}
 
@@ -70,6 +72,22 @@ class StartupSafetyTest {
 				assertThat(check(profile, p)).as(profile + " " + name).hasSize(1);
 			}
 		});
+	}
+
+	@Test
+	void productionMustNameTheDatabaseItPointsAt() {
+		for (String profile : new String[] { "prod", "staging" }) {
+			Map<String, String> p = safe();
+			p.remove("platform.db.name");
+			assertThat(check(profile, p)).containsExactly(
+					"DB_NAME must name the database the application is meant to use");
+			p.put("platform.db.name", "helper_app");
+			assertThat(check(profile, p)).containsExactly(
+					"spring.datasource.url does not point at the database named by DB_NAME");
+			p.put("spring.datasource.url", "jdbc:postgresql://db/");
+			assertThat(check(profile, p)).hasSize(1);
+		}
+		assertThat(check("dev", Map.of())).isEmpty();
 	}
 
 	@Test

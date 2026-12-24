@@ -5,7 +5,9 @@
 | `DB_URL` | backend | JDBC URL. Dev default `jdbc:postgresql://localhost:5432/takemyhelp`. Required in prod. |
 | `DB_USERNAME` / `DB_PASSWORD` | backend, compose | Dev default `hercare` / `hercare_dev_password` (`DB_USER` still accepted in dev). Required in prod. |
 | `DB_POOL_SIZE` | backend | Connection pool size, default 20. |
-| `DB_NAME` / `DB_PORT` | docker compose | Local PostgreSQL container. |
+| `DB_NAME` | backend, compose | Database of the local container. Required in prod, and must be the one in `DB_URL`. Installations made under the old default use `helper_app`. |
+| `DB_ALLOW_INITIALIZE` | backend | `true` for the first start on an empty database (prod, or dev beside a `helper_app` database). |
+| `DB_PORT` | docker compose | Local PostgreSQL container. |
 | `JWT_SECRET` | backend | 32+ bytes. No default in prod. |
 | `OTP_PEPPER` | backend | 32+ bytes. No default in prod. |
 | `DATA_ENCRYPTION_KEY` | backend | 32+ bytes. Encrypts KYC files, photos, bank details. **Back it up; losing it loses that data.** |

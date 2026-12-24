@@ -48,6 +48,7 @@ public class StartupSafety {
 		if (!prod) {
 			return found;
 		}
+		database(env, found);
 		secrets(env, found);
 		if ("log".equals(env.getProperty("app.sms.provider", "none"))) {
 			found.add("app.sms.provider=log writes codes to the log");
@@ -70,6 +71,16 @@ public class StartupSafety {
 			found.add("app.cors.allowed-origins must list exact origins");
 		}
 		return found;
+	}
+
+	/** The database is named twice on purpose, so that one mistyped setting cannot move the application. */
+	private static void database(Environment env, List<String> found) {
+		String name = env.getProperty("platform.db.name", "");
+		if (name.isBlank()) {
+			found.add("DB_NAME must name the database the application is meant to use");
+		} else if (!name.equals(DatabaseGuard.databaseName(env.getProperty("spring.datasource.url", "")))) {
+			found.add("spring.datasource.url does not point at the database named by DB_NAME");
+		}
 	}
 
 	/** Values are never put in a message: only the name of the setting is. */
