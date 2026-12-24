@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -32,6 +33,19 @@ val signingProblem: String? = when {
     else -> null
 }
 
+// The Maps key comes from MAPS_ANDROID_KEY or android/local.properties (git-ignored), never from env/*.json.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val mapsAndroidKey: String =
+    System.getenv("MAPS_ANDROID_KEY") ?: localProperties.getProperty("MAPS_ANDROID_KEY") ?: ""
+
+// Flutter passes --dart-define values to Gradle as comma-separated base64.
+val mapsEnabled: Boolean = (project.findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.any { String(Base64.getDecoder().decode(it)) == "MAPS_ENABLED=true" } == true
+
 android {
     namespace = "com.takemyhelp.customer"
     compileSdk = flutter.compileSdkVersion
@@ -55,6 +69,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["mapsAndroidKey"] = mapsAndroidKey
     }
 
     signingConfigs {
@@ -89,6 +104,20 @@ val checkReleaseSigning = tasks.register("checkReleaseSigning") {
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseSigning) }
+
+// A build with the map switched on but no key would ship a blank map.
+val checkMapsKey = tasks.register("checkMapsKey") {
+    val missing = mapsEnabled && mapsAndroidKey.isBlank()
+    doLast {
+        if (missing) {
+            throw GradleException(
+                "MAPS_ENABLED is true but there is no Maps key. Set MAPS_ANDROID_KEY in " +
+                    "android/local.properties or the environment (docs/maps-integration-setup.md).",
+            )
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkMapsKey) }
 
 kotlin {
     compilerOptions {

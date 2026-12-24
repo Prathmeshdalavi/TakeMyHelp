@@ -37,6 +37,8 @@
 	<string>Connect to the development server on this network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>To check that we serve your address and show its local price.</string>
+	<key>GMSApiKey</key>
+	<string>$(MAPS_IOS_KEY)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
