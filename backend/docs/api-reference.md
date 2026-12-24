@@ -53,6 +53,19 @@ Response `data`:
 {"accessToken":"<token>","refreshToken":"<token>","tokenType":"Bearer","expiresIn":900,"isNewUser":true,"user":{"id":"4de169d0-12fd-4fd2-ac7b-799255c59170","name":"Sample Customer","phone":"9XXXXXXXXX","email":"sample@example.com","createdAt":"2026-12-02T16:55:54.470182500Z","gender":null}}
 ```
 
+### POST /auth/verify-widget
+
+Auth: public. Signs a customer in after MSG91's OTP widget checked the code in the app; the server confirms the
+widget's access token with MSG91. Needs `MSG91_AUTH_KEY`. Errors: OTP_INVALID, SMS_UNAVAILABLE, RATE_LIMITED,
+VALIDATION_FAILED, FORBIDDEN. `name` is needed for a new account.
+
+Request:
+```json
+{"phone":"9XXXXXXXXX","accessToken":"<widget token>","name":"Sample Customer","email":"sample@example.com"}
+```
+
+Response `data`: as for `/auth/verify-otp`.
+
 ### POST /auth/worker/check-phone
 
 Auth: public.
@@ -80,6 +93,17 @@ Response `data`:
 ```json
 {"accessToken":"<token>","refreshToken":"<token>","tokenType":"Bearer","expiresIn":900,"isNewUser":true,"user":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":null,"phone":"9XXXXXXXXX","email":null,"createdAt":"2026-12-02T16:55:54.690817100Z","gender":null}}
 ```
+
+### POST /auth/worker/verify-widget
+
+Auth: public. The expert app's counterpart of `/auth/verify-widget`, with the same errors.
+
+Request:
+```json
+{"phone":"9XXXXXXXXX","accessToken":"<widget token>"}
+```
+
+Response `data`: as for `/auth/worker/verify-otp`.
 
 ### POST /auth/admin/verify-otp
 

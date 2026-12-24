@@ -14,7 +14,7 @@ no acceptance criteria are on record.
 | 1 | Complete Project Audit | COMPLETE | NOT DEFINED | Completion stated by the owner; NOT VERIFIED from this repository |
 | 2 | Production Environment Setup | PARTIAL | PROVISIONAL, see below | |
 | 3 | Google Maps Integration | COMPLETE | NOT DEFINED | Closed by the owner for the Maps module; NOT VERIFIED here, and the main app mounts no map |
-| 4 | Backend & Location Intelligence | PARTIAL | Owner's objectives, see below | Backend done; the worker app sends no location |
+| 4 | Backend & Location Intelligence | PARTIAL | Owner's objectives, see below | Backend and worker location sharing built; not fully verified on physical devices |
 | 5 | Advanced Map Features | NOT VERIFIED | NOT DEFINED | |
 | 6 | Production Security & Performance | NOT VERIFIED | NOT DEFINED | |
 | 7 | Testing & Validation | NOT VERIFIED | NOT DEFINED | |
@@ -80,8 +80,28 @@ Criteria are the objectives the owner gave. Evidence: 281 backend tests with Pos
 | Service area and serviceability | DONE | `ZoneService`; search answers `serviceable` |
 | Customer and worker coordinate validation | DONE | Half locations, `NaN` and out-of-range values refused; a worker's 0,0 ignored |
 | Secure, efficient APIs | DONE | Role checks, rate limits on search and worker location, no coordinates in search results |
-| Live worker positions reaching the backend | PENDING | No screen or service in `mobile/worker_app` calls `PUT /experts/me/location` |
+| Live worker positions reaching the backend | BUILT | The worker app sends while online (`location-and-push-release.md`); not fully verified on physical devices |
+
+## Release blockers
+
+As of 2026-12-24. Each needs an account, a credential, a device or a decision; none can be closed by code here.
+
+| Blocker | Blocks | Needed from the owner |
+|---|---|---|
+| Firebase project and credentials | Real push notifications (`location-and-push-release.md`) | Project, app config files, server credential |
+| MSG91 account settings | Real OTP SMS; production sign-in for both apps | `MSG91_AUTH_KEY`, widget id and token; a test on a real number |
+| Physical Android check | The two location permission fixes, background sharing | A phone and permission to install |
+| macOS and an Apple account | Any iOS build, including the transport security and MSG91 changes | Build machine, signing team |
+| Google Cloud project and Maps keys, Maps remote | Real maps; the zone page map was tested with a stand-in only | Keys and a deployed remote |
+| Android upload keystore | Store release (builds are debug-signed) | Keystore, Play Console account |
+| Production API and dashboard domain with TLS | `env/prod.json` holds placeholders | Domain and hosting |
+| Payment, payout, calling and WhatsApp providers | `StartupSafety` refuses simulated ones in prod | Accounts and contracts |
+| Privacy policy and retention periods | Store listing, data cleanup | Legal text and decisions |
+
+Upgrading an installation: the database is now named explicitly (`DB_NAME`, see
+`backend/docs/deployment-and-operations.md`), and migration V20 adds one index.
 
 ## Next
 
-Close the open items of milestones 2 and 4. Milestone 5 has no criteria yet.
+Clear the release blockers and close the open items of milestones 2 and 4. Milestones 5 to 8 have no
+acceptance criteria on record; work under them follows gaps this repository documents.
