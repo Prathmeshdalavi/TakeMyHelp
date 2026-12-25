@@ -178,7 +178,7 @@ class HardeningIntegrationTest extends IntegrationTestSupport {
 		topUp(customer, 600);
 		payByWallet(customer, instantBooking(customer, null)).ok();
 		PUSHES_IN_TRANSACTION.clear();
-		when(push.send(any(), any(), any())).thenAnswer(call -> {
+		when(push.send(any(), any(), any(), any(), any())).thenAnswer(call -> {
 			PUSHES_IN_TRANSACTION.add(TransactionSynchronizationManager.isActualTransactionActive());
 			return new Providers.Delivery(true, true, "SIM");
 		});

@@ -199,8 +199,8 @@ test("a zone is edited, activated, given a boundary and approved by a super admi
   await page.getByRole("button", { name: "Add zone" }).click();
   await dialog(page).getByLabel("Zone name").fill("Test Nashik");
   await dialog(page).getByLabel("City").fill("Nashik");
-  await dialog(page).getByLabel("Centre latitude").fill("19.99");
-  await dialog(page).getByLabel("Centre longitude").fill("73.79");
+  await dialog(page).getByLabel("Latitude").fill("19.99");
+  await dialog(page).getByLabel("Longitude").fill("73.79");
   await dialog(page).getByLabel("Radius (km)").fill("4");
   await dialog(page).getByRole("button", { name: "Save" }).click();
   const zone = row(page, "Test Nashik");
@@ -302,7 +302,8 @@ test("marketing edits a coupon, activates it and deactivates it", async ({ brows
   await confirm(page);
   await coupon.getByRole("button", { name: "Deactivate" }).click();
   await confirm(page);
-  await expect(coupon.getByRole("button", { name: "Activate" })).toBeVisible();
+  // Exact, or "Deactivate" matches too and the database is read before the change is saved.
+  await expect(coupon.getByRole("button", { name: "Activate", exact: true })).toBeVisible();
   expect(sql("SELECT active FROM coupons WHERE code = 'EDITME'")).toBe("f");
   expect(marketing.failures).toEqual([]);
   await marketing.close();

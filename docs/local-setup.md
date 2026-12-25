@@ -2,7 +2,7 @@
 
 No third-party account or key is needed.
 
-1. PostgreSQL running, with a database `helper_app`.
+1. PostgreSQL running, with a database `takemyhelp`.
 2. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` (names in `.env.example`).
 3. `scripts/run-backend.ps1`. Flyway creates or upgrades the schema on start, so read "Upgrading" first.
 4. The OTP appears in the backend console ("OTP for +91******1234 is ....").
@@ -15,7 +15,7 @@ Tests need a separate database whose name contains `test`: set `TEST_DB_URL`, `T
 ## Upgrading a database that holds data
 Starting the backend upgrades the database it points at. Rehearse on a copy first; the source is only read:
 ```powershell
-scripts/db-upgrade-rehearsal.ps1 -Source helper_app -Copy helper_app_rehearsal -User postgres
+scripts/db-upgrade-rehearsal.ps1 -Source takemyhelp -Copy takemyhelp_rehearsal -User postgres
 ```
 (Set `$env:PGPASSWORD` first, and build the jar with `mvnw package`.) It prints row counts before and after.
 Then back up with `scripts/db-backup.ps1` (it needs `$env:BACKUP_PASSPHRASE`) and only then start the backend on the real database.

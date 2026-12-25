@@ -57,13 +57,20 @@ public class StaffAuthService {
 	public AuthResponse verifyExpert(OtpCodeRequest req, String ip) {
 		String phone = check(req, ip);
 		var challenge = otp.verifyCode(phone, req.otp());
+		AuthResponse response = signInExpert(phone);
+		otp.consume(challenge);
+		return response;
+	}
+
+	/** Signs in, or signs up, an expert whose number has already been confirmed. */
+	@Transactional
+	public AuthResponse signInExpert(String phone) {
 		User user = users.findByPhone(phone)
 				.orElseGet(() -> users.createAccount(phone, UserRole.CUSTOMER, clock.instant()));
 		requireActive(user);
 		int created = db.update("INSERT INTO experts (user_id, code) VALUES (?, 'HC-' || nextval('expert_code_seq')) "
 				+ "ON CONFLICT (user_id) DO NOTHING", user.getId());
 		db.update("UPDATE expert_referrals SET status = 'Joined' WHERE phone_e164 = ? AND status = 'Invited'", phone);
-		otp.consume(challenge);
 		return respond(user, UserRole.HELPER, created == 1);
 	}
 

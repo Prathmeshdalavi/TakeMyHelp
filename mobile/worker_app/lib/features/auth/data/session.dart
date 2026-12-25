@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/backend.dart';
+import '../../../core/push/push_service.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -78,8 +79,11 @@ class Session {
 class SessionNotifier extends Notifier<Session> {
   @override
   Session build() {
-    ref.watch(backendProvider)?.onSessionExpired = () =>
-        state = Session(language: stateOrNull?.language ?? 'English');
+    ref.watch(backendProvider)?.onSessionExpired = () {
+      state = Session(language: stateOrNull?.language ?? 'English');
+      // The server can no longer be told, so the phone gives up its address.
+      ref.read(pushServiceProvider)?.forget().ignore();
+    };
     return const Session();
   }
 
@@ -132,6 +136,18 @@ class SessionNotifier extends Notifier<Session> {
     await reload();
   }
 
+  /// Signs in after MSG91's widget checked the code: the server confirms the
+  /// widget's access token with MSG91 first. Only with a backend.
+  Future<void> verifyWidget(String phone, String accessToken) async {
+    final backend = _backend!;
+    final data = await backend.post('/auth/worker/verify-widget', {
+      'phone': phone,
+      'accessToken': accessToken,
+    }) as _Json;
+    await backend.saveTokens(data);
+    await reload();
+  }
+
   Future<void> setProfile({
     required String name,
     required String area,
@@ -166,7 +182,33 @@ class SessionNotifier extends Notifier<Session> {
 
   void signOut() {
     state = Session(language: state.language);
-    _backend?.endSession();
+    final backend = _backend;
+    if (backend != null) _leave(backend, ref.read(pushServiceProvider));
+  }
+
+  /// Signing out is going offline and taking no more pushes. All of it is best
+  /// effort: without a connection the phone is signed out regardless.
+  Future<void> _leave(Backend backend, PushService? push) async {
+    Future<void> tryTo(Future<Object?> Function() step) async {
+      try {
+        await step().timeout(const Duration(seconds: 5));
+      } catch (_) {}
+    }
+
+    if (push != null) {
+      await tryTo(() async {
+        final token = await push.token();
+        if (token == null) return null;
+        return backend.delete(
+          '/notifications/devices?token=${Uri.encodeQueryComponent(token)}',
+        );
+      });
+    }
+    await tryTo(
+      () => backend.put('/experts/me/availability', {'online': false}),
+    );
+    if (push != null) await tryTo(push.forget);
+    await backend.endSession();
   }
 }
 

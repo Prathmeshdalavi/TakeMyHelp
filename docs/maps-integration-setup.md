@@ -1,0 +1,161 @@
+# Maps integration: setup
+
+Everything is off by default. With no settings the dashboard and the apps behave exactly as before.
+
+## 1. Admin dashboard (React host)
+
+| Setting | Where | Meaning |
+|---|---|---|
+| `VITE_MAPS_REMOTE_URL` | `admin-web/.env.local`, or the Docker build arg | Where `remoteEntry.js` is loaded from. Empty = off. |
+| `CSP_*_EXTRA`, `CSP_FONT_DIRECTIVE`, `CSP_WORKER_DIRECTIVE` | Container environment | Extra Content-Security-Policy parts. Empty by default. |
+| `CSP_REFERRER_POLICY` | Container environment | `no-referrer` by default; change it only for Google Maps (below). |
+| `/etc/nginx/maps-remote.d/*.conf` | Mounted file | Optional reverse proxy for `/maps-remote/`. |
+
+### Preferred: same origin through the reverse proxy
+
+1. Copy `admin-web/maps-remote.conf.example` to `maps-remote.conf` and point `proxy_pass` at the Maps Remote.
+2. Mount it at `/etc/nginx/maps-remote.d/maps-remote.conf` in the admin-web container.
+3. Build the image with `--build-arg VITE_MAPS_REMOTE_URL=/maps-remote/remoteEntry.js`.
+
+The remote is then same-origin, so `script-src 'self'` already allows it, and no CORS is needed.
+
+### Google Maps in the browser
+
+When the remote draws Google maps, the dashboard's policy must allow Google's documented origins. Set these on
+the container (values are exactly what `GOOGLE_MAPS_CSP` in `admin-web/security-headers.ts` lists, each
+starting with a space, the two directives ending in `; `):
+
+```
+CSP_SCRIPT_EXTRA=" https://maps.googleapis.com 'wasm-unsafe-eval'"
+CSP_STYLE_EXTRA=" https://fonts.googleapis.com"
+CSP_IMG_EXTRA=" https://maps.gstatic.com https://maps.googleapis.com https://*.ggpht.com"
+CSP_CONNECT_EXTRA=" https://maps.googleapis.com https://www.gstatic.com data:"
+CSP_FONT_DIRECTIVE="font-src 'self' https://fonts.gstatic.com; "
+CSP_WORKER_DIRECTIVE="worker-src 'self' blob:; "
+CSP_REFERRER_POLICY="strict-origin-when-cross-origin"
+```
+
+`CSP_REFERRER_POLICY` is needed because the browser key is restricted by referrer: under the default
+`no-referrer` the browser tells Google nothing about the page and the key is refused. With this value only the
+dashboard's origin is sent to other sites, never the path. The key's referrer list must contain that origin
+(`https://<dashboard>/*`, and `http://localhost:5173/*` on a development key for `npm run dev`).
+
+`'wasm-unsafe-eval'` lets Google Maps compile WebAssembly and nothing else: `eval()` stays blocked. Without it the map
+has no labels. Without `https://www.gstatic.com` in `connect-src` the map stays blank.
+
+Verify the list against the real remote before production: open the dashboard with the remote on and check the
+browser console for blocked requests. Add only what is blocked and required. A different origin for the remote
+itself is the one extra `https://` origin in `CSP_SCRIPT_EXTRA` and `CSP_CONNECT_EXTRA` (and `mapsRemoteOrigin`
+in `contentSecurityPolicy()`); the production domain is not decided yet.
+
+### Run it locally
+
+Dashboard (this repository), backend on port 8080:
+
+```powershell
+cd D:\TakeMyHelp\admin-web
+npm ci
+npm run dev
+```
+
+With the Maps Remote started from its own repository on port 5174 (see that repository's README):
+
+```powershell
+cd D:\TakeMyHelp\admin-web
+$env:VITE_MAPS_REMOTE_URL = "http://localhost:5174/remoteEntry.js"
+npm run dev
+```
+
+Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+## 2. Flutter apps (customer and worker)
+
+Both apps contain the host side: `mobile/packages/takemyhelp_maps_host` (path dependency) and `lib/core/maps/`,
+which hands the Maps package a read-only `MapsHostApi` built on the existing `Backend`; no token and no Google key
+are passed.
+
+The **customer app** depends on the Maps package (`takemyhelp_maps`, a Git dependency pinned to a commit in
+`pubspec.yaml`). With `MAPS_ENABLED` `"true"`, the address form offers **Pick on map**; otherwise, and without a
+server, the form is as before. The worker app shows no map and does not depend on the package.
+
+To try a local change of the module, point the dependency at a checkout for the duration:
+
+```yaml
+dependency_overrides:
+  takemyhelp_maps:
+    path: D:/Takemyhelp-Map/flutter/takemyhelp_maps
+```
+
+### The Maps key for the customer app
+
+Never in `env/*.json` or Git.
+
+- Android: `MAPS_ANDROID_KEY=...` in `android/local.properties`, or the `MAPS_ANDROID_KEY` environment variable.
+  A build with `MAPS_ENABLED=true` and no key stops.
+- iOS: `MAPS_IOS_KEY=...` in `ios/Flutter/Secrets.xcconfig`. A build with `MAPS_ENABLED=true` and no key stops
+  (`ios/check_maps_key.sh`). The app has not been run on an iPhone.
+
+A refused key cannot be detected by the app: the map stays blank. Before releasing, install the signed release
+build on a phone and confirm that street names are drawn.
+
+```powershell
+cd D:\TakeMyHelp\mobile\customer_app
+flutter pub get
+flutter run --dart-define-from-file=env/dev.json
+```
+
+Host package tests: `cd D:\TakeMyHelp\mobile\packages\takemyhelp_maps_host; dart test`.
+
+## 3. Backend
+
+No change is needed to run with the integration off. The endpoints the module may read are listed in
+`docs/maps-api-contract.md`. For a remote on a separate origin that calls the API itself (not the recommended
+setup) `CORS_ALLOWED_ORIGINS` would have to include it; the host-API design avoids that.
+
+## 4. Google Maps APIs, keys and production checklist
+
+Status on 24 December 2026: **this repository holds no Google key.** The calls are made by the Maps module, inside the
+dashboard (remote) and the customer app (package). Nothing below has been checked in a Google Cloud project.
+
+### APIs
+
+| API | Used by | Needed |
+|---|---|---|
+| Maps JavaScript API | Maps Remote inside the admin dashboard | When the remote is switched on |
+| Maps SDK for Android / iOS | Maps package inside the Flutter apps | When the package is added |
+| Places, Geocoding | Maps module, if it searches for addresses | Confirm from the module; do not enable in advance |
+| Routes | Backend travel time (`Providers.Maps`, not built) | Not yet |
+| Directions, Distance Matrix | Nothing | No |
+
+### One key per platform
+
+| Key | Where it is configured | Application restriction | API restriction |
+|---|---|---|---|
+| Web | Maps module build or runtime settings | HTTP referrers: the dashboard origin only | Maps JavaScript API, plus Places if used |
+| Android | Maps package platform settings | `com.takemyhelp.customer` (and `.worker` if it shows maps) with the release SHA-1 | Maps SDK for Android |
+| iOS | Maps package platform settings | Bundle id `com.takemyhelp.customer` / `.worker` | Maps SDK for iOS |
+| Server | `GOOGLE_MAPS_SERVER_KEY` in the server's secret store | Server IP addresses | Only the server APIs in use |
+
+Use separate development and production keys. A browser or app key can be read by anyone who has the page or the app,
+so its restrictions, not its hiding place, are what protect it. Never put a key in `env/*.json`, `.env.example`,
+a source file or a build log.
+
+### Before production (needs the project owner)
+
+1. Choose or create the production Google Cloud project and link billing.
+2. Enable only the APIs marked as needed above.
+3. Create the keys with the restrictions above, and a Map ID if the module uses vector styling or advanced markers.
+4. Set a daily quota per API and a budget alert.
+5. Create the Android release keystore ([release-signing.md](release-signing.md)); its SHA-1 goes into the key restriction.
+6. Replace the placeholder `API_BASE_URL` in `mobile/*/env/prod.json`, and decide the dashboard's production domain.
+
+### Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| "The map is unavailable right now." | The remote URL is wrong or down, or its contract version differs |
+| Blank map in the browser | `connect-src` is missing `https://www.gstatic.com`, or the key is refused |
+| Map without labels | `'wasm-unsafe-eval'` is missing from `script-src` |
+| Grey map on a phone | Key restriction does not match the app id and signing SHA-1 |
+| "Google rejected the map key" (`RefererNotAllowedMapError` in the console) | The dashboard's address is not in the key's referrer list, or `CSP_REFERRER_POLICY` is still `no-referrer` |
+| App shows "You're offline" over USB | `adb reverse tcp:8080 tcp:8080` has dropped; run it again |

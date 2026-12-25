@@ -233,6 +233,8 @@ class MobileIntegrationIntegrationTest extends IntegrationTestSupport {
 		assertThat(get("/offers", customer).ok().body()).as("not marked for the app").doesNotContain(code);
 
 		put("/admin/coupons", admin, coupon + ",\"advertised\":true}").ok();
+		// The database stamps the start with a finer clock than Windows gives the app, so backdate it.
+		jdbc.update("update coupons set starts_at = now() - interval '1 minute' where code = ?", code);
 		Reply offers = get("/offers", customer).ok();
 		assertThat(offers.body()).contains(code, "10% off");
 		// The old seeded claims are never served, whatever the old table says.

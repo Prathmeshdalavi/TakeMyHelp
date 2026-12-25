@@ -2,6 +2,7 @@ package com.helper_backend.modules.admin.service;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import com.helper_backend.common.exception.ErrorCode;
 import com.helper_backend.common.persistence.Db;
 import com.helper_backend.common.provider.Providers;
 import com.helper_backend.modules.booking.service.BookingLog;
+import com.helper_backend.modules.booking.service.ScheduleRules;
 import com.helper_backend.modules.helper.domain.ExpertLevel;
 import com.helper_backend.modules.helper.service.ExpertService;
 import com.helper_backend.modules.configuration.ConfigSnapshot;
@@ -43,10 +45,12 @@ public class DispatchService {
 	private final Clock clock;
 	private final OnboardingService onboarding;
 	private final NotificationService notifications;
+	private final ScheduleRules schedule;
 
 	public DispatchService(Db db, Audit audit, BookingLog bookingLog, ExpertService experts, Providers.Maps maps,
 			PricingService pricing, Clock clock, OnboardingService onboarding, ConfigurationService configuration,
-			SettingCatalog settings, NotificationService notifications) {
+			SettingCatalog settings, NotificationService notifications, ScheduleRules schedule) {
+		this.schedule = schedule;
 		this.notifications = notifications;
 		this.configuration = configuration;
 		this.settings = settings;
@@ -80,7 +84,7 @@ public class DispatchService {
 				+ w.fairness() * fairness) / 100.0;
 	}
 
-	/** Online, active experts without a live visit, best first. */
+	/** Online, active experts without a live visit or leave today, best first. An old position counts as unknown. */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> candidates(UUID bookingId) {
 		Db.Row b = db.require("Booking", "SELECT * FROM bookings WHERE id = ?", bookingId);
@@ -95,19 +99,24 @@ public class DispatchService {
 				 WHERE e.online AND e.status = 'ACTIVE' AND e.user_id <> ?
 				   AND NOT EXISTS (SELECT 1 FROM bookings x WHERE x.expert_id = e.user_id
 				                    AND x.status IN ('ASSIGNED', 'ARRIVED', 'IN_PROGRESS'))
+				   AND NOT EXISTS (SELECT 1 FROM leaves l WHERE l.expert_id = e.user_id AND l.status = 'APPROVED'
+				                    AND ? BETWEEN l.from_date AND l.to_date)
 				   AND NOT EXISTS (SELECT 1 FROM user_blocks k
 				                    WHERE (k.blocker_id = ? AND k.blocked_id = e.user_id)
 				                       OR (k.blocker_id = e.user_id AND k.blocked_id = ?))
 				   AND NOT EXISTS (SELECT 1 FROM booking_incidents i WHERE i.booking_id = ? AND i.expert_id = e.user_id
 				                    AND i.kind = 'WORKER_NO_SHOW')
 				 LIMIT 500
-				""", clock.instant().minus(Duration.ofDays(7)), b.uuid("customer_id"), b.uuid("customer_id"),
-				b.uuid("customer_id"), bookingId);
+				""", clock.instant().minus(Duration.ofDays(7)), b.uuid("customer_id"), schedule.today(),
+				b.uuid("customer_id"), b.uuid("customer_id"), bookingId);
 		ConfigSnapshot config = configuration.current();
 		SettingCatalog.Weights weights = config.get(settings.weights);
 		boolean sensitive = config.get(settings.highRiskServices).contains(b.str("service_title"));
+		Instant freshAfter = clock.instant().minusSeconds(config.get(settings.locationFreshSeconds));
 		return rows.stream().filter(e -> !sensitive || onboarding.clearedForHighRisk(e.uuid("user_id"))).map(e -> {
-			Providers.Route route = b.dbl("latitude") == null || e.dbl("latitude") == null ? null
+			boolean located = e.dbl("latitude") != null && e.time("location_at") != null
+					&& e.time("location_at").isAfter(freshAfter);
+			Providers.Route route = b.dbl("latitude") == null || !located ? null
 					: maps.route(e.dbl("latitude"), e.dbl("longitude"), b.dbl("latitude"), b.dbl("longitude"));
 			Map<String, Object> out = new LinkedHashMap<>();
 			out.put("expertId", e.uuid("user_id"));

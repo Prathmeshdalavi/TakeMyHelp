@@ -102,7 +102,7 @@ public class BookingService {
 		return out;
 	}
 
-	/** Experts who are online, verified and free right now, plus the app's "Best available" entry. */
+	/** Experts who are online, sharing where they are, verified and free right now, plus the app's "Best available" entry. */
 	public Map<String, Object> instantAvailability() {
 		List<Db.Row> online = db.rows("""
 				SELECT e.user_id, u.full_name,
@@ -110,10 +110,11 @@ public class BookingService {
 				         WHERE x.expert_id = e.user_id) AS rating
 				  FROM experts e JOIN users u ON u.id = e.user_id
 				 WHERE e.online AND e.status = 'ACTIVE' AND u.status = 'ACTIVE'
+				   AND e.latitude IS NOT NULL AND e.location_at > ?
 				   AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.expert_id = e.user_id
 				                    AND b.status IN ('ASSIGNED', 'ARRIVED', 'IN_PROGRESS'))
 				 ORDER BY rating DESC NULLS LAST, e.user_id LIMIT 10
-				""");
+				""", clock.instant().minusSeconds(configuration.current().get(settings.locationFreshSeconds)));
 		ConfigSnapshot config = configuration.current();
 		List<Map<String, Object>> options = options(config, "INSTANT");
 		int eta = config.get(settings.defaultEtaMinutes);

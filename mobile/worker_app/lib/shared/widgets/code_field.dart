@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
 
-/// Four boxes fed by one hidden text field. Used for sign-in and job codes.
+/// Boxes (four unless [CodeField.length] says otherwise) fed by one hidden text field. Used for sign-in and job codes.
 class CodeField extends StatefulWidget {
   const CodeField({
     super.key,
@@ -79,9 +79,12 @@ class _CodeFieldState extends State<CodeField> {
                 for (var i = 0; i < widget.length; i++)
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    width: 56,
+                    // Six boxes have to fit a narrow phone.
+                    width: widget.length > 4 ? 44 : 56,
                     height: 66,
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    margin: EdgeInsets.symmetric(
+                      horizontal: widget.length > 4 ? 4 : 6,
+                    ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: widget.error

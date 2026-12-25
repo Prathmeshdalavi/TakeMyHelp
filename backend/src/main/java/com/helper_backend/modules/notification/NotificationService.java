@@ -3,6 +3,7 @@ package com.helper_backend.modules.notification;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -17,6 +18,7 @@ import com.helper_backend.common.provider.Providers;
 import com.helper_backend.common.security.Crypto;
 import com.helper_backend.modules.configuration.ConfigurationService;
 import com.helper_backend.modules.configuration.SettingCatalog;
+import com.helper_backend.modules.auth.service.RateLimiter;
 import com.helper_backend.modules.auth.service.SmsSender;
 
 /**
@@ -30,6 +32,7 @@ import com.helper_backend.modules.auth.service.SmsSender;
 public class NotificationService {
 
 	private static final int MAX_ATTEMPTS = 5;
+	private static final int MAX_DEVICES = 5;
 	/** How long a claimed batch is left alone before another try is allowed. */
 	private static final Duration LEASE = Duration.ofMinutes(5);
 
@@ -42,9 +45,11 @@ public class NotificationService {
 	private final ConfigurationService configuration;
 	private final SettingCatalog settings;
 	private final Crypto crypto;
+	private final RateLimiter limiter;
 
 	public NotificationService(Db db, Providers.Push push, SmsSender sms, Crypto crypto, Clock clock,
-			ConfigurationService configuration, SettingCatalog settings) {
+			ConfigurationService configuration, SettingCatalog settings, RateLimiter limiter) {
+		this.limiter = limiter;
 		this.configuration = configuration;
 		this.settings = settings;
 		this.sms = sms;
@@ -104,9 +109,13 @@ public class NotificationService {
 	}
 
 	public void registerDevice(UUID user, String token, String platform) {
+		limiter.hit("device-token", user.toString(), 30, Duration.ofHours(1));
 		db.update("INSERT INTO device_tokens (token, user_id, platform) VALUES (?, ?, ?) "
 				+ "ON CONFLICT (token) DO UPDATE SET user_id = excluded.user_id, platform = excluded.platform, "
 				+ "updated_at = now()", token, user, platform);
+		// Reinstalls leave old tokens behind; only the newest few are kept.
+		db.update("DELETE FROM device_tokens WHERE user_id = ? AND token NOT IN (SELECT token FROM device_tokens "
+				+ "WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?)", user, user, MAX_DEVICES);
 	}
 
 	public void removeDevice(UUID user, String token) {
@@ -125,15 +134,32 @@ public class NotificationService {
 		for (Db.Row row : db.rows("""
 				UPDATE notification_outbox o SET attempts = o.attempts + 1, next_attempt_at = ?
 				  FROM notifications n
-				 WHERE n.id = o.notification_id AND o.id IN (SELECT id FROM notification_outbox
-				       WHERE status = 'PENDING' AND next_attempt_at <= ?
-				       ORDER BY next_attempt_at LIMIT 20 FOR UPDATE SKIP LOCKED)
-				RETURNING o.id, o.attempts, n.user_id, n.title, n.body
+				 WHERE n.id = o.notification_id AND o.id IN (SELECT q.id FROM notification_outbox q
+				       JOIN notifications m ON m.id = q.notification_id
+				       WHERE q.status = 'PENDING' AND q.next_attempt_at <= ?
+				       -- An offer lasts about a minute, so it does not wait behind other messages.
+				       ORDER BY (m.type = 'JOB_OFFER') DESC, q.next_attempt_at LIMIT 20 FOR UPDATE OF q SKIP LOCKED)
+				RETURNING o.id, o.attempts, n.user_id, n.type, n.booking_id, n.title, n.body
 				""", now.plus(LEASE), now)) {
 			String error = "No push provider is configured";
 			boolean sent = false;
 			try {
-				sent = push.send(row.uuid("user_id"), row.str("title"), row.str("body")).accepted();
+				Map<String, String> data = new HashMap<>(Map.of("type", row.str("type")));
+				Duration ttl = null;
+				if ("JOB_OFFER".equals(row.str("type"))) {
+					// Nothing is sent for an offer that has expired, been answered or been withdrawn.
+					var offer = db.find("SELECT id, expires_at FROM job_offers WHERE booking_id = ? AND expert_id = ? "
+							+ "AND status = 'PENDING' AND expires_at > ?", row.uuid("booking_id"), row.uuid("user_id"),
+							clock.instant());
+					if (offer.isEmpty()) {
+						db.update("UPDATE notification_outbox SET status = 'FAILED', last_error = 'Offer no longer open' "
+								+ "WHERE id = ? AND attempts = ?", row.uuid("id"), row.num("attempts"));
+						continue;
+					}
+					data.put("offerId", offer.get().uuid("id").toString());
+					ttl = Duration.between(clock.instant(), offer.get().time("expires_at"));
+				}
+				sent = push.send(row.uuid("user_id"), row.str("title"), row.str("body"), data, ttl).accepted();
 			} catch (RuntimeException e) {
 				error = e.getClass().getSimpleName();
 			}

@@ -213,12 +213,22 @@ public class ExpertService {
 
 	public void location(UUID userId, ExpertRequests.Location req) {
 		require(userId, true);
+		limiter.hit("expert-location", userId.toString(), 120, java.time.Duration.ofMinutes(1));
+		// Exactly 0,0 is what a phone without a fix reports, not a place.
+		if (req.latitude() == 0 && req.longitude() == 0) {
+			return;
+		}
 		// A rough fix would place the expert wrongly, so it is ignored.
 		if (req.accuracyMeters() != null && req.accuracyMeters() > visit.gpsAccuracyMeters()) {
 			return;
 		}
-		db.update("UPDATE experts SET latitude = ?, longitude = ?, location_at = now() WHERE user_id = ?",
-				req.latitude(), req.longitude(), userId);
+		// Someone off duty is not tracked, whatever their phone sends. A visit still under way counts as duty.
+		if (db.update("UPDATE experts SET latitude = ?, longitude = ?, location_at = now() WHERE user_id = ? "
+				+ "AND (online OR EXISTS (SELECT 1 FROM bookings b WHERE b.expert_id = experts.user_id "
+				+ "AND b.status IN ('ASSIGNED', 'ARRIVED', 'IN_PROGRESS')))", req.latitude(), req.longitude(),
+				userId) == 0) {
+			return;
+		}
 		db.update("INSERT INTO location_history (expert_id, booking_id, latitude, longitude) VALUES (?, "
 				+ "(SELECT id FROM bookings WHERE expert_id = ? AND status IN ('ASSIGNED', 'ARRIVED', 'IN_PROGRESS')), "
 				+ "?, ?)", userId, userId, req.latitude(), req.longitude());

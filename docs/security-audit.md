@@ -64,7 +64,7 @@ A clean result means no published advisory on that date, nothing more. CI is set
 | Outbox delivery is at least once: a crash can repeat a message | Accepted |
 | Payment, refund and masked-call provider calls still run inside database transactions (all simulated today) | Rework when a real provider's contract is known |
 | Dev prints OTPs to the log and uses 4 digits; dev and test allow admin sign-in by listed phone | Local machines only; both options refused in prod |
-| Completion code is optional (the Worker App never sends it) | Make mandatory once the app sends it |
+| Completion code is optional by default. The Worker App now asks for it when `visit.completion-code-required` is on | Decide whether to turn the setting on for production |
 | Anyone can report a no-show once the waiting time passes. A server snapshot is now kept, but it shows location only if the app sends it | Review incidents; decide whether evidence is required |
 | The app database user in local setups owns the schema | Use `database/roles.sql` for shared environments |
 | Uploads are on one server's disk | Object storage adapter before running two servers |

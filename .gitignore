@@ -30,3 +30,4 @@ backups/
 /mobile/build/
 /mobile/ios/
 mobile/customer_app/env/local.json
+mobile/worker_app/env/local.json

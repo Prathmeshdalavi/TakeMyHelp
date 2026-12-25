@@ -18,6 +18,19 @@ dependencies:
   sendotp_flutter_sdk: ^0.0.2
   geolocator: ^14.2.0
   image_picker: ^1.2.4
+  # Host side of the Maps contract, and the Maps package it serves: docs/maps-integration-setup.md.
+  takemyhelp_maps_host:
+    path: ../packages/takemyhelp_maps_host
+  takemyhelp_maps:
+    git:
+      url: https://github.com/Prathmeshdalavi/TakeMyHelp-Map.git
+      path: flutter/takemyhelp_maps
+      ref: 76ef41d8263e62261171a1193a828c2a0d9454df
+
+# The Maps package points at its own mirror of the host contract; the app supplies the real one.
+dependency_overrides:
+  takemyhelp_maps_host:
+    path: ../packages/takemyhelp_maps_host
 
 dev_dependencies:
   flutter_test:

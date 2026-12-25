@@ -7,6 +7,7 @@ import '../../../app/app_theme.dart';
 import '../../../app/router/routes.dart';
 import '../../../shared/widgets/guard.dart';
 import '../data/auth_repository.dart';
+import '../data/msg91_widget.dart';
 import '../domain/auth_args.dart';
 import 'brand.dart';
 import 'login_hero.dart';
@@ -42,10 +43,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
     final phone = _phone.text;
-    final sent = await guard(
-      context,
-      () => ref.read(authRepositoryProvider).sendOtp(phone),
-    );
+    // With MSG91 the next screen's widget sends the code, not the server.
+    final sent =
+        ref.read(msg91InUseProvider) ||
+        await guard(
+          context,
+          () => ref.read(authRepositoryProvider).sendOtp(phone),
+        );
     if (!mounted) return;
     setState(() => _sending = false);
     if (!sent) return;

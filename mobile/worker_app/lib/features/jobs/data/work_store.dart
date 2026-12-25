@@ -380,6 +380,9 @@ class WorkNotifier extends Notifier<WorkState> {
   /// Leaves the finished (or cancelled) job and goes back to searching.
   void clearJob() => state = _with(active: () => null);
 
+  /// The server took the expert off duty by itself.
+  void serverWentOffline() => state = _with(online: false, offer: () => null);
+
   /// The server ended the shift (emergency logout).
   void wentOffDuty() =>
       state = _with(online: false, offer: () => null, active: () => null);

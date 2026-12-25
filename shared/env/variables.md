@@ -2,10 +2,12 @@
 
 | Variable | Used by | Notes |
 |---|---|---|
-| `DB_URL` | backend | JDBC URL. Dev default `jdbc:postgresql://localhost:5432/helper_app`. Required in prod. |
+| `DB_URL` | backend | JDBC URL. Dev default `jdbc:postgresql://localhost:5432/takemyhelp`. Required in prod. |
 | `DB_USERNAME` / `DB_PASSWORD` | backend, compose | Dev default `hercare` / `hercare_dev_password` (`DB_USER` still accepted in dev). Required in prod. |
-| `DB_POOL_SIZE` | backend | Connection pool size, default 20. |
-| `DB_NAME` / `DB_PORT` | docker compose | Local PostgreSQL container. |
+| `DB_POOL_SIZE` | backend | Connection pool size, default 10. |
+| `DB_NAME` | backend, compose | Database of the local container. Required in prod, and must be the one in `DB_URL`. Installations made under the old default use `helper_app`. |
+| `DB_ALLOW_INITIALIZE` | backend | `true` for the first start on an empty database (prod, or dev beside a `helper_app` database). |
+| `DB_PORT` | docker compose | Local PostgreSQL container. |
 | `JWT_SECRET` | backend | 32+ bytes. No default in prod. |
 | `OTP_PEPPER` | backend | 32+ bytes. No default in prod. |
 | `DATA_ENCRYPTION_KEY` | backend | 32+ bytes. Encrypts KYC files, photos, bank details. **Back it up; losing it loses that data.** |
@@ -13,6 +15,8 @@
 | `STORAGE_DIR` | backend | Directory for encrypted uploads. Required in prod, on a persistent volume. |
 | `ADMIN_PHONES` | backend | Comma separated 10 digit numbers allowed to sign in as admin. Empty means none. |
 | `SMS_PROVIDER` | backend | `log` (dev), `http` (relay) or `none`. |
+| `MSG91_AUTH_KEY` | backend | Secret. Confirms the tokens of MSG91's OTP widget for both apps; without it widget sign-in answers 503. |
+| `MSG91_WIDGET_ID` / `MSG91_WIDGET_TOKEN` | mobile | Public widget settings, in the git-ignored `env/local.json` (see `env/local.example.json`). Without them the server sends the codes. |
 | `SMS_HTTP_URL` / `SMS_HTTP_TOKEN` | backend | Relay endpoint (https in prod) and bearer token. |
 | `PAYMENTS_PROVIDER` | backend | `sandbox` (dev only) or `none`. |
 | `PAYMENTS_WEBHOOK_SECRET` | backend | 32+ bytes, shared with the gateway. |

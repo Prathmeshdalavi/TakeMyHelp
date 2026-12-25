@@ -1,5 +1,6 @@
 package com.helper_backend.modules.safety;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.helper_backend.common.api.ApiResponse;
 import com.helper_backend.common.security.CurrentUser;
 import com.helper_backend.common.util.PhoneNumbers;
+import com.helper_backend.modules.auth.service.RateLimiter;
 import com.helper_backend.modules.chat.ChatService;
 import com.helper_backend.modules.chat.ChatSocket;
 import com.helper_backend.modules.notification.NotificationService;
@@ -70,8 +72,11 @@ public class PlatformFeatureController {
 	private final ChatSocket socket;
 	private final ZoneService zones;
 
+	private final RateLimiter limiter;
+
 	public PlatformFeatureController(SafetyService safety, NotificationService notifications, ChatService chat,
-			ChatSocket socket, ZoneService zones) {
+			ChatSocket socket, ZoneService zones, RateLimiter limiter) {
+		this.limiter = limiter;
 		this.safety = safety;
 		this.notifications = notifications;
 		this.chat = chat;
@@ -174,12 +179,15 @@ public class PlatformFeatureController {
 	}
 
 	@GetMapping("/zones/check")
-	public ApiResponse<Map<String, Object>> check(@RequestParam double latitude, @RequestParam double longitude) {
+	public ApiResponse<Map<String, Object>> check(@AuthenticationPrincipal Jwt jwt, @RequestParam double latitude,
+			@RequestParam double longitude) {
+		limiter.hit("zone-check", CurrentUser.id(jwt).toString(), 60, Duration.ofMinutes(1));
 		return ApiResponse.ok(Map.of("serviceable", zones.serviceable(latitude, longitude)));
 	}
 
 	@PostMapping("/zones/waitlist")
 	public ApiResponse<Void> waitlist(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Place req) {
+		limiter.hit("zone-waitlist", CurrentUser.id(jwt).toString(), 10, Duration.ofHours(1));
 		zones.joinWaitlist(CurrentUser.id(jwt), req.latitude(), req.longitude());
 		return ApiResponse.ok(null);
 	}

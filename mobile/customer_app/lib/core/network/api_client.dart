@@ -21,7 +21,9 @@ final dioProvider = Provider<Dio>((ref) {
     InterceptorsWrapper(
       onRequest: (options, handler) async {
         // Sign-in endpoints are public; an expired token would get them refused.
-        final token = options.path.startsWith('/auth/')
+        // Signing out is the exception: it says who is signing out.
+        final token =
+            options.path.startsWith('/auth/') && options.path != '/auth/logout'
             ? null
             : await tokens.readAccessToken();
         if (token != null) {
