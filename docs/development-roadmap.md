@@ -54,6 +54,9 @@ consolidated into one written document, and the owner has not formally signed it
 
 ## Milestone 2: Production Environment Setup
 
+**Milestone 2 status: IN PROGRESS, not completed** (PARTIAL in the summary table above). The code and CI checks pass on
+`b4e2c09`; the criteria that need the owner's accounts, keys, domains or devices are still open.
+
 The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 
 ### 2A React module alignment: COMPLETE
@@ -69,7 +72,7 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 |---|---|---|
 | The apps use a host package giving read-only, allow-listed backend access | MET | `mobile/packages/takemyhelp_maps_host/` tests (CI) |
 | Both apps analyze and test cleanly | MET | CI |
-| Both apps build an Android debug APK | MET | Device checks installed both builds; CI job `android` added, not yet run |
+| Both apps build an Android debug APK | MET | Device checks installed both builds; CI job `android` passed for both apps |
 
 ### 2C API key and environment setup: BLOCKED
 
@@ -83,8 +86,8 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 | iOS key and Android release keystore | BLOCKED | Neither exists here |
 | Production API address and dashboard domain | BLOCKED | Not decided; `env/prod.json` holds placeholders |
 | A staging or production build refuses the placeholder API address | MET | `transport_test.dart` in both apps (local) |
-| Android release builds stop without a signing key and sign with the one given | MET | Customer app, throwaway keystore (local); CI covers both apps, not yet run |
-| An iOS build with maps on and no key stops | PARTIAL | Script checked locally; the Xcode build phase has not run |
+| Android release builds stop without a signing key and sign with the one given | MET | Both apps, throwaway keystore (CI job `android`); customer app also checked locally |
+| An iOS build with maps on and no key stops | MET | CI job `ios (customer_app)`: stopped without a key, built with a placeholder |
 
 ### 2D Integration testing: PARTIAL
 
@@ -97,7 +100,7 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 | Android: location permission and availability by hand | MET | Device: the nine checks below |
 | Map rendering, camera and markers end to end, web and Android customer app | MET | Real Google maps, [milestone 5 checks](milestone-5-acceptance.md): browser (local) and one phone. No screenshots of the 25 December phone map run were found |
 | Android: sign-in with a real OTP | BLOCKED | Needs MSG91; development codes used |
-| iOS: both apps compile without signing | PENDING | CI job `ios` added, not yet run |
+| iOS: both apps compile without signing | MET | CI job `ios`, debug builds on a macOS runner; not installed or run |
 | iOS: signed build, map, location and sign-in on an iPhone | BLOCKED | Needs a Mac with Xcode, an Apple signing account and an iPhone |
 
 ### 2D Android device checklist, 25 December 2026
@@ -137,8 +140,23 @@ Run on `a46449f` plus the Milestone 2 changes committed with this table. Nothing
 | Host package: analyze, test | Clean; 10 passed |
 | Dashboard: typecheck, lint, unit tests, build | Passed; 96 tests |
 | Customer release APK without, then with, a throwaway keystore | Stopped; then built and signed with that key |
-| Backend | Not run again: unchanged since `bd25257` (307 passed locally, CI passed) |
-| New `android` and `ios` CI jobs, dashboard browser tests | Not run: need a push |
+| Backend | Not run again locally: unchanged since `bd25257` (307 passed locally); passed in CI below |
+
+#### CI on `b4e2c0910afbab7aacb5137acb67e101ce932637`
+
+All 19 checks on the commit passed: 12 in the pull request runs for PR #6 and 7 in the push run of the mobile workflow.
+
+| Check | Pull request | Push |
+|---|---|---|
+| `test (customer_app)`, `test (worker_app)`, `maps-host` | Passed | Passed |
+| `android (customer_app)`, `android (worker_app)` | Passed | Passed |
+| `ios (customer_app)` | Passed | Passed |
+| `ios (worker_app)` | Passed on attempt 3 | Passed |
+| `test` (backend): Java 17 with PostgreSQL 16; Java 21 with PostgreSQL 17 and with PostGIS 17 | Passed | Not triggered |
+| `types, lint, unit tests, audit, build`, `browser tests against the nginx image` | Passed | Not triggered |
+
+Attempts 1 and 2 of `ios (worker_app)` in the pull request run were cancelled because no GitHub-hosted macOS runner
+picked the job up. No code changed between attempts.
 
 ## Milestone 3: Google Maps Integration
 
