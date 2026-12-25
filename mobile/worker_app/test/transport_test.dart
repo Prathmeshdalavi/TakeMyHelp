@@ -12,4 +12,19 @@ void main() {
       isNull,
     );
   });
+
+  test('a released build refuses the placeholder API address', () {
+    for (final url in [
+      'https://api.example.com/api/v1',
+      'https://api-staging.example.com/api/v1',
+      'https://EXAMPLE.com/api/v1',
+    ]) {
+      expect(AppConfig.transportProblem('prod', url), isNotNull, reason: url);
+      expect(AppConfig.transportProblem('staging', url), isNotNull, reason: url);
+    }
+    expect(
+      AppConfig.transportProblem('prod', 'https://api.notexample.com/api/v1'),
+      isNull,
+    );
+  });
 }

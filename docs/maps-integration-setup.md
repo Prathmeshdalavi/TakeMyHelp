@@ -92,8 +92,8 @@ Never in `env/*.json` or Git.
 
 - Android: `MAPS_ANDROID_KEY=...` in `android/local.properties`, or the `MAPS_ANDROID_KEY` environment variable.
   A build with `MAPS_ENABLED=true` and no key stops.
-- iOS: `MAPS_IOS_KEY=...` in `ios/Flutter/Secrets.xcconfig`. Nothing checks this one at build time, and the map
-  must not be switched on without it. Not built or run: there is no macOS available.
+- iOS: `MAPS_IOS_KEY=...` in `ios/Flutter/Secrets.xcconfig`. A build with `MAPS_ENABLED=true` and no key stops
+  (`ios/check_maps_key.sh`). The app has not been run on an iPhone.
 
 A refused key cannot be detected by the app: the map stays blank. Before releasing, install the signed release
 build on a phone and confirm that street names are drawn.

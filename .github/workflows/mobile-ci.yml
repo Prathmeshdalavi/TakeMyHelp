@@ -46,3 +46,80 @@ jobs:
       - run: dart pub get
       - run: dart analyze
       - run: dart test
+
+  # Compiles each Android app and checks release signing. The keystore is made here and thrown away:
+  # no real signing key or Maps key is ever given to CI.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer_app, worker_app]
+    defaults:
+      run:
+        working-directory: mobile/${{ matrix.app }}
+    env:
+      RELEASE_ARGS: --release --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://api.invalid/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build apk --debug --dart-define-from-file=env/dev.json
+      - name: A release build without a keystore must stop
+        run: |
+          if flutter build apk $RELEASE_ARGS > release.log 2>&1; then
+            echo "::error::A release APK was built without a signing key"; exit 1
+          fi
+          grep -q "Release signing is not configured" release.log || { tail -n 40 release.log; exit 1; }
+      - name: A release build signs with the key it is given
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.jks" ANDROID_KEY_ALIAS=ci
+          export ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 18)"
+          export ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Throwaway CI"
+          flutter build apk $RELEASE_ARGS
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          "$signer" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep "CN=Throwaway CI"
+
+  # Compiles each iOS app without signing. It does not run the app: that needs an iPhone.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer_app, worker_app]
+    defaults:
+      run:
+        working-directory: mobile/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --debug --no-codesign --dart-define-from-file=env/dev.json
+      - name: Maps switched on without a key must stop the build
+        if: matrix.app == 'customer_app'
+        run: |
+          if flutter build ios --debug --no-codesign --dart-define=MAPS_ENABLED=true > maps.log 2>&1; then
+            echo "::error::Built with the map on and no key"; exit 1
+          fi
+          grep -q "there is no Maps key" maps.log || { tail -n 40 maps.log; exit 1; }
+      - name: Maps switched on with a key builds
+        if: matrix.app == 'customer_app'
+        run: |
+          echo "MAPS_IOS_KEY=ci-placeholder-not-a-key" > ios/Flutter/Secrets.xcconfig
+          flutter build ios --debug --no-codesign --dart-define=MAPS_ENABLED=true

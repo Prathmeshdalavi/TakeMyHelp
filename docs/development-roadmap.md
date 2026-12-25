@@ -69,7 +69,7 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 |---|---|---|
 | The apps use a host package giving read-only, allow-listed backend access | MET | `mobile/packages/takemyhelp_maps_host/` tests (CI) |
 | Both apps analyze and test cleanly | MET | CI |
-| Both apps build an Android debug APK | MET | Device checks installed both builds; CI builds no APK |
+| Both apps build an Android debug APK | MET | Device checks installed both builds; CI job `android` added, not yet run |
 
 ### 2C API key and environment setup: BLOCKED
 
@@ -82,6 +82,9 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 | Each key restricted by application and by API, confirmed in Cloud Console | BLOCKED | Owner's access. Not confirmed for any key |
 | iOS key and Android release keystore | BLOCKED | Neither exists here |
 | Production API address and dashboard domain | BLOCKED | Not decided; `env/prod.json` holds placeholders |
+| A staging or production build refuses the placeholder API address | MET | `transport_test.dart` in both apps (local) |
+| Android release builds stop without a signing key and sign with the one given | MET | Customer app, throwaway keystore (local); CI covers both apps, not yet run |
+| An iOS build with maps on and no key stops | PARTIAL | Script checked locally; the Xcode build phase has not run |
 
 ### 2D Integration testing: PARTIAL
 
@@ -94,7 +97,8 @@ The four sub-milestones are the owner's. Their criteria are PROVISIONAL.
 | Android: location permission and availability by hand | MET | Device: the nine checks below |
 | Map rendering, camera and markers end to end, web and Android customer app | MET | Real Google maps, [milestone 5 checks](milestone-5-acceptance.md): browser (local) and one phone. No screenshots of the 25 December phone map run were found |
 | Android: sign-in with a real OTP | BLOCKED | Needs MSG91; development codes used |
-| iOS | BLOCKED | Needs a Mac with Xcode, an Apple signing account and an iPhone |
+| iOS: both apps compile without signing | PENDING | CI job `ios` added, not yet run |
+| iOS: signed build, map, location and sign-in on an iPhone | BLOCKED | Needs a Mac with Xcode, an Apple signing account and an iPhone |
 
 ### 2D Android device checklist, 25 December 2026
 
@@ -121,6 +125,20 @@ offers and both customer lists ignore them after `allocation.location-fresh-seco
 Test results for `bd25257`: the new test `aWorkerWhoStoppedReportingIsNoLongerListedOnceOffersStop` in
 `NearbyExpertIntegrationTest` passed in CI with the rest of the backend suite. The latest backend report saved on the
 development computer (306 tests, none failed or skipped) is from 24 December, before this commit.
+
+### Milestone 2 code-side check, 25 December 2026
+
+Run on `a46449f` plus the Milestone 2 changes committed with this table. Nothing was deployed.
+
+| Check | Result |
+|---|---|
+| Customer app: analyze, test | Clean; 109 passed, 2 skipped |
+| Worker app: analyze, test | Clean; 101 passed, 2 skipped |
+| Host package: analyze, test | Clean; 10 passed |
+| Dashboard: typecheck, lint, unit tests, build | Passed; 96 tests |
+| Customer release APK without, then with, a throwaway keystore | Stopped; then built and signed with that key |
+| Backend | Not run again: unchanged since `bd25257` (307 passed locally, CI passed) |
+| New `android` and `ios` CI jobs, dashboard browser tests | Not run: need a push |
 
 ## Milestone 3: Google Maps Integration
 

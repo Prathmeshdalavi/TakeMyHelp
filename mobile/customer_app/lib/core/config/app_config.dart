@@ -14,10 +14,18 @@ abstract final class AppConfig {
   /// Why [url] must not be used by a build for [env], or null when it is fine.
   /// Android's cleartext block does not reach Dart's own connections, so the app
   /// has to refuse plain HTTP itself: sign-in tokens travel on every request.
-  static String? transportProblem(String env, String url) =>
-      env != 'dev' && !url.toLowerCase().startsWith('https://')
-      ? 'API_BASE_URL must use https in a $env build'
-      : null;
+  /// The same goes for the `example.com` addresses shipped in env/*.json.
+  static String? transportProblem(String env, String url) {
+    if (env == 'dev') return null;
+    if (!url.toLowerCase().startsWith('https://')) {
+      return 'API_BASE_URL must use https in a $env build';
+    }
+    final host = Uri.tryParse(url)?.host ?? '';
+    if (host == 'example.com' || host.endsWith('.example.com')) {
+      return 'API_BASE_URL is still the placeholder: set the real $env address';
+    }
+    return null;
+  }
 
   /// Keep in step with `version` in pubspec.yaml.
   static const version = String.fromEnvironment(
