@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import com.helper_backend.common.exception.ApiException;
 import com.helper_backend.common.exception.ErrorCode;
 import com.helper_backend.modules.auth.service.RateLimiter;
+import com.helper_backend.modules.configuration.ConfigurationService;
+import com.helper_backend.modules.configuration.SettingCatalog;
 import com.helper_backend.modules.zone.ZoneService;
 
 /**
@@ -36,14 +38,25 @@ public class NearbyExpertService {
 	private final Clock clock;
 	private final Duration fresh;
 	private final ZoneService zones;
+	private final ConfigurationService configuration;
+	private final SettingCatalog settings;
 
 	public NearbyExpertService(ExpertLocationSource source, ZoneService zones, RateLimiter limiter, Clock clock,
+			ConfigurationService configuration, SettingCatalog settings,
 			@Value("${platform.nearby.fresh-for:5m}") Duration fresh) {
 		this.source = source;
 		this.zones = zones;
 		this.limiter = limiter;
 		this.clock = clock;
 		this.fresh = fresh;
+		this.configuration = configuration;
+		this.settings = settings;
+	}
+
+	/** Never older than job offers accept, so nobody is listed who could not be offered the visit. */
+	private Duration freshFor() {
+		Duration offers = Duration.ofSeconds(configuration.current().get(settings.locationFreshSeconds));
+		return offers.compareTo(fresh) < 0 ? offers : fresh;
 	}
 
 	public Map<String, Object> search(UUID customer, double latitude, double longitude, Double radiusKm) {
@@ -59,7 +72,7 @@ public class NearbyExpertService {
 		limiter.hit("nearby-experts", customer.toString(), SEARCHES_PER_MINUTE, Duration.ofMinutes(1));
 
 		List<Map<String, Object>> experts = source
-				.within(latitude, longitude, radius * 1000, clock.instant().minus(fresh), customer, MAX_RESULTS)
+				.within(latitude, longitude, radius * 1000, clock.instant().minus(freshFor()), customer, MAX_RESULTS)
 				.stream().map(m -> {
 					Map<String, Object> out = new LinkedHashMap<>();
 					out.put("expertId", m.expertId());

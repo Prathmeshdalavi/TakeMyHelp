@@ -49,7 +49,7 @@ refused, push, and anything on iOS.
 
 ### Follow-up fix: blocked location and card wording (2026-12-24)
 
-Both findings are fixed in code and automated tests. **Not re-checked on a phone.**
+Both findings are fixed in code and automated tests, and were re-checked on a phone on 25 December 2026.
 
 - Server (`feature/location-intelligence`): a new offer, and a place in the customer's instant-helper list, now
   need a position newer than `allocation.location-fresh-seconds` (60 s). This also covers a closed or killed
@@ -61,11 +61,12 @@ Both findings are fixed in code and automated tests. **Not re-checked on a phone
 - The card now says "Your location is shared while you are online, if your phone allows it".
 - Tests: backend 294 passed; worker app analyze clean, 98 passed, 2 skipped; both apps' live tests passed.
 
-Still true: the customer's nearby list uses `platform.nearby.fresh-for` (5 minutes), and an administrator can
-still assign a visit by hand to an online worker with no current position.
+The customer's nearby list uses the shorter of `platform.nearby.fresh-for` and `allocation.location-fresh-seconds`,
+so it drops a silent worker when new offers stop (fixed 25 December 2026). Still true: an administrator can assign a
+visit by hand to an online worker with no current position.
 
-To check on the phone next time: remove the permission while online, reopen, refuse, and confirm the card
-shows offline; allow it again, go online and confirm updates resume.
+Re-checked on the phone on 25 December 2026 and passed: see the 2D device checklist in
+[development-roadmap.md](development-roadmap.md).
 
 ## iOS check (blocked: needs a Mac, Xcode and an iPhone)
 

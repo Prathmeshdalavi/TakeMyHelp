@@ -57,15 +57,38 @@ Since then (milestone 5) the customer app depends on the Maps package and uses `
 | Coordinate fallback: half-entered, cleared and form-reset values | COMPLETE (unit tests) |
 | Backend nearby search: validation, limits, authorization, PostGIS | COMPLETE (276 tests, PostGIS 17) |
 | Android: both apps build, install, launch and reach a test backend | COMPLETE (Moto G06, Android 15) |
-| Android: location permission and sign-in by hand on a device | NOT VERIFIED |
+| Android: location permission and availability by hand on a device | COMPLETE (checklist below) |
+| Android: sign-in with a real OTP | NOT VERIFIED: needs MSG91; development codes used |
 | Map rendering, camera, markers, end to end | NOT STARTED: no map is connected to the main app |
 | iOS | NOT VERIFIED: no macOS available |
+
+### 2D Android device checklist, 25 December 2026
+
+moto g06 power, Android 15, debug builds of `045f3fc` plus the nearby-search fix committed with this list, test server over USB.
+Positions were mock GPS points, so no real location was used. Evidence, kept outside the repository: `D:\Helper_App_evidence\m2d`.
+
+| # | Check | Expected | Actual | Result |
+|---|---|---|---|---|
+| 1 | Customer, location services off | Explain, capture nothing | "Turn on location and try again." | PASS |
+| 2 | Customer, 900 m fix, then 8 m | Refuse, then accept | "Your location is not exact enough", then "Location added" | PASS |
+| 3 | Change the area of a saved address | Drop the old point, ask again | "The area changed. Add the location again from that place." | PASS |
+| 4 | Stale coordinates after saving | Not kept | Both columns empty; edit screen shows no location | PASS |
+| 5 | Worker refuses permission | Offline, with the reason | "Location permission was not given. You are now offline." | PASS |
+| 6 | Permission revoked while online | Offline on reopening | Android closes the app; on reopening, refusing shows "Location is blocked" and goes offline | PASS |
+| 7 | Worker unavailable to customers | Not listed once offers stop | First FAIL: still listed after 104 s. After the fix, not listed at 112 s | PASS |
+| 8 | Permission restored | Online, position sent | Recovered after a refusal and after "blocked" | PASS |
+| 9 | Server position and availability | Matches the app | Online with a position seconds old; offline after refusal; no coordinates in server logs | PASS |
+
+Limits: revoking and restoring "blocked" used adb, not the Settings screens. The worker's documents were marked
+verified directly in the throwaway database. One refusal run was discarded because the permission ended up granted
+without a scripted tap. Until the worker app is reopened, the server still shows a revoked worker as online; new
+offers and both customer lists ignore them after `allocation.location-fresh-seconds`.
 
 ## Needed to close milestone 2 (provisional)
 
 1. Google Cloud access, or confirmation of the settings in setup section 4.
 2. Android release keystore, production API address and dashboard domain.
-3. A manual device check of location permission (allow, deny, deny permanently, location off).
+3. A real OTP sign-in (MSG91) and the iOS checks.
 4. A decision on whether map rendering tests belong to milestone 3, since the main app has no map to test.
 
 ## Milestone 4

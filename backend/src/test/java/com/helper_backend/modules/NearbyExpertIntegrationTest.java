@@ -209,4 +209,14 @@ class NearbyExpertIntegrationTest extends IntegrationTestSupport {
 		zone(lat, lon, 5);
 		assertThat(search(customer(), "").ok().<Boolean>at("$.data.serviceable")).isTrue();
 	}
+
+	@Test
+	void aWorkerWhoStoppedReportingIsNoLongerListedOnceOffersStop() {
+		Login worker = workerAt(north(1), lon);
+		jdbc.update("update experts set location_at = now() - interval '30 seconds' where user_id = ?", worker.id());
+		assertThat(ids(search(customer(), ""))).contains(worker.id().toString());
+		// Older than allocation.location-fresh-seconds (60): the same age at which new offers stop.
+		jdbc.update("update experts set location_at = now() - interval '90 seconds' where user_id = ?", worker.id());
+		assertThat(ids(search(customer(), ""))).doesNotContain(worker.id().toString());
+	}
 }
