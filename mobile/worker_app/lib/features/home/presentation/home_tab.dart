@@ -16,6 +16,7 @@ import '../../auth/data/session.dart';
 import '../../jobs/data/location_sharing.dart';
 import '../../jobs/data/work_store.dart';
 import '../../jobs/domain/job.dart';
+import '../../jobs/presentation/customer_sharing_terms.dart';
 import '../../jobs/presentation/location_disclosure.dart';
 import '../../rewards/data/rewards_store.dart';
 import '../../shifts/data/shift_store.dart';
@@ -32,6 +33,8 @@ class HomeTab extends ConsumerWidget {
     HapticFeedback.mediumImpact();
     // Going online shares the location, so that is explained first.
     if (online && !await agreeToLocation(context, ref)) return;
+    if (!context.mounted) return;
+    if (online && !await agreeToBeSeen(context, ref)) return;
     if (!context.mounted) return;
     await guard(
       context,
