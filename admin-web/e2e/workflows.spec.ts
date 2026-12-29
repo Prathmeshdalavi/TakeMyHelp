@@ -118,7 +118,7 @@ test("a payout is created with an idempotency key and released by a second admin
 test("operations assigns a waiting booking, then cancels it with a reason", async ({ browser }) => {
   const operations = await as(browser, "OPERATIONS", "/bookings?status=CONFIRMED");
   const page = operations.page;
-  const first = page.getByRole("link", { name: /^HC\d+$/ }).first();
+  const first = page.getByRole("link", { name: /^TMH\d+$/ }).first();
   const code = await first.innerText();
   await first.click();
   await expect(page.getByRole("heading", { name: `Booking ${code}` })).toBeVisible();
