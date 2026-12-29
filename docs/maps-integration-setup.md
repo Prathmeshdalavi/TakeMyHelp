@@ -8,7 +8,9 @@ Everything is off by default. With no settings the dashboard and the apps behave
 ## 0. Live helper tracking
 
 The customer app shows the `takemyhelp_tracking` screen of the `TakeMyHelp-Map` repository for a booking whose
-expert is on the way. The worker app has a separate switch that a worker must turn on first.
+expert is on the way. While the feature is on, sharing is a condition of working: a worker is told what customers see
+and has to agree before going online. The server refuses to put them online otherwise. There is no switch in the app;
+they stop sharing by going offline.
 
 A position reaches a customer only while **all** of these hold. The server checks them on every request:
 
@@ -23,6 +25,10 @@ A position reaches a customer only while **all** of these hold. The server check
 | `GET /bookings/{id}/tracking` | The booking's customer | Status, home, first name, rating, `sharing`, `position` with its age |
 | `GET`, `PUT`, `DELETE /experts/me/location-sharing` | The worker | Read, agree (with the version shown), withdraw |
 
+Someone already online when the feature is switched on, or when the wording changes, stays online and unseen. The app
+asks them on their next trip, and the server the next time they go online. `DELETE` hides a worker at once and makes
+them agree again before they can go online; no screen uses it.
+
 Agreements and withdrawals are kept in `location_sharing_consents` (V22) and appear in the worker's data export.
 
 **Before switching it on:**
@@ -30,11 +36,12 @@ Agreements and withdrawals are kept in `location_sharing_consents` (V22) and app
 - [ ] Product and legal approve showing a worker's position to customers, and the wording in
       `mobile/worker_app/lib/features/jobs/data/customer_sharing.dart`. It is a draft, in English only. When it
       changes, change its version there and in `TrackingService`: every worker is then asked again.
+- [ ] Legal confirms that sharing may be a condition of work, and how a worker withdraws: the app has no button for it.
 - [ ] The privacy policy covers it (see [location-and-push-release.md](location-and-push-release.md)).
 - [ ] The customer app is built with `MAPS_ENABLED` and a restricted key (section 2).
 - [ ] A real booking has been followed on two phones, Android and iOS. This has not been done.
 
-There is no route, arrival time or "on the way" status: nothing computes them yet.
+The customer's screen has no route, arrival time or "on the way" status yet.
 
 ## 1. Admin dashboard (React host)
 
@@ -110,7 +117,31 @@ are passed.
 
 The **customer app** depends on the Maps package (`takemyhelp_maps`, a Git dependency pinned to a commit in
 `pubspec.yaml`). With `MAPS_ENABLED` `"true"`, the address form offers **Pick on map**; otherwise, and without a
-server, the form is as before. The worker app shows no map and does not depend on the package.
+server, the form is as before. The **worker app** shows
+the worker and the customer's home on a Google map on the job screen, with `MAPS_ENABLED` `"true"`; otherwise it shows
+a picture. It uses `google_maps_flutter` directly, in the colours of the Maps repository's tracking screen.
+
+The line between them follows the road, when the backend has `GOOGLE_MAPS_SERVER_KEY` with the **Routes API** enabled.
+Without a road the app says so; it never draws a straight line. `GET /experts/me/jobs/{id}/route` answers only to the
+assigned expert, only until they arrive, and only from a position less than 2 minutes old. Google is sent two points
+and nothing about the people. The server takes the way with the shortest time in live traffic
+(`TRAFFIC_AWARE_OPTIMAL`), and asks again without traffic if Google cannot answer that; the app then says
+"Without traffic".
+
+The app works out arrival, distance left and progress itself at each position. It asks for a new road:
+
+| When | At most every |
+|---|---|
+| Two exact positions in a row off the road by 60 m, at least 75 m from where the last route was asked for | 20 seconds, then 60, then 3 minutes while no new road is reached |
+| 1 km since the last answer | 90 seconds |
+| For new traffic | 3 minutes |
+| After a failure | 60 seconds |
+
+It asks nothing while the map is not on screen or the signal is lost. The server allows 60 calls an
+hour per expert and `GOOGLE_ROUTES_DAILY_LIMIT` a day (1000) for all together; asking again without traffic counts as a
+second call. It answers a repeat within 15 seconds from memory, and stops for 15 minutes when Google refuses the key.
+Requests
+with traffic are billed at the Compute Routes **Pro** rate: check the price and set a daily quota.
 
 To try a local change of the module, point the dependency at a checkout for the duration:
 
@@ -120,7 +151,9 @@ dependency_overrides:
     path: D:/Takemyhelp-Map/flutter/takemyhelp_maps
 ```
 
-### The Maps key for the customer app
+### The Maps key
+
+The same in both apps, each in its own folder.
 
 Never in `env/*.json` or Git.
 
@@ -158,7 +191,7 @@ dashboard (remote) and the customer app (package). Nothing below has been checke
 | Maps JavaScript API | Maps Remote inside the admin dashboard | When the remote is switched on |
 | Maps SDK for Android / iOS | Maps package inside the Flutter apps | When the package is added |
 | Places, Geocoding | Maps module, if it searches for addresses | Confirm from the module; do not enable in advance |
-| Routes | Backend travel time (`Providers.Maps`, not built) | Not yet |
+| Routes | Backend: the road on the worker's job map (`GoogleRoutes`) | For the road line; dispatch still estimates |
 | Directions, Distance Matrix | Nothing | No |
 
 ### One key per platform
@@ -166,7 +199,7 @@ dashboard (remote) and the customer app (package). Nothing below has been checke
 | Key | Where it is configured | Application restriction | API restriction |
 |---|---|---|---|
 | Web | Maps module build or runtime settings | HTTP referrers: the dashboard origin only | Maps JavaScript API, plus Places if used |
-| Android | Maps package platform settings | `com.takemyhelp.customer` (and `.worker` if it shows maps) with the release SHA-1 | Maps SDK for Android |
+| Android | Maps package platform settings | `com.takemyhelp.customer` and `com.takemyhelp.worker` with the release SHA-1 | Maps SDK for Android |
 | iOS | Maps package platform settings | Bundle id `com.takemyhelp.customer` / `.worker` | Maps SDK for iOS |
 | Server | `GOOGLE_MAPS_SERVER_KEY` in the server's secret store | Server IP addresses | Only the server APIs in use |
 
