@@ -106,8 +106,8 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void onlyAnExpertWhoAgreedIsSeenAndOnlyFromThen() {
-		flags("live-tracking=on");
 		Visit v = visit();
+		flags("live-tracking=on");
 		move(v.expert(), 19.0390);
 		unseen(v);
 
@@ -138,8 +138,8 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void theAnswerNamesOnlyTheFirstNameAndGoesOnlyToThisCustomer() {
-		flags("live-tracking=on");
 		Visit v = visit();
+		flags("live-tracking=on");
 		agree(v.expert()).ok();
 		move(v.expert(), 19.0400);
 		Reply r = get(v.path(), v.customer()).ok();
@@ -157,8 +157,8 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void sharingEndsWithTheJourney() {
-		flags("live-tracking=on");
 		Visit v = visit();
+		flags("live-tracking=on");
 		agree(v.expert()).ok();
 		move(v.expert(), 19.0400);
 		seen(v, 19.0400);
@@ -182,9 +182,31 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 	}
 
 	@Test
-	void aVisitThatIsHoursAwayIsNotSharedYet() {
+	void agreeingIsNeededToGoOnlineWhileTrackingIsOn() {
+		Login expert = onlineExpert(admin());
+		String duty = "/experts/me/availability";
+		put(duty, expert, "{\"online\":false}").ok();
 		flags("live-tracking=on");
+		put(duty, expert, "{\"online\":true}").fails(409, "INVALID_STATE");
+		agree(expert).ok();
+		put(duty, expert, "{\"online\":true}").ok();
+
+		// Withdrawing, or older wording, means being asked again. Going offline is never refused.
+		call(HttpMethod.DELETE, SHARING, expert, null).ok();
+		put(duty, expert, "{\"online\":false}").ok();
+		put(duty, expert, "{\"online\":true}").fails(409, "INVALID_STATE");
+		agree(expert).ok();
+		jdbc.update("update location_sharing_consents set version = '2026-12' where expert_id = ? "
+				+ "and withdrawn_at is null", expert.id());
+		put(duty, expert, "{\"online\":true}").fails(409, "INVALID_STATE");
+		flags("live-tracking=off");
+		put(duty, expert, "{\"online\":true}").ok();
+	}
+
+	@Test
+	void aVisitThatIsHoursAwayIsNotSharedYet() {
 		Visit v = visit();
+		flags("live-tracking=on");
 		agree(v.expert()).ok();
 		move(v.expert(), 19.0400);
 		seen(v, 19.0400);
@@ -194,8 +216,9 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void blockingAndReassignmentEndIt() {
-		flags("live-tracking=on");
 		Visit v = visit();
+		Login other = onlineExpert(admin());
+		flags("live-tracking=on");
 		agree(v.expert()).ok();
 		move(v.expert(), 19.0400);
 		String before = get(v.path(), v.customer()).ok().at("$.data.assignmentId");
@@ -206,7 +229,6 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 		seen(v, 19.0400);
 
 		// Another expert takes over: nothing of the first one is left, and their own agreement is needed.
-		Login other = onlineExpert(admin());
 		jdbc.update("update bookings set expert_id = ?, assigned_at = now() where id = ?", other.id(),
 				UUID.fromString(v.id()));
 		move(other, 19.0500);
@@ -217,8 +239,8 @@ class TrackingIntegrationTest extends IntegrationTestSupport {
 
 	@Test
 	void theExpertsExportListsWhatTheyAgreedTo() {
-		flags("live-tracking=on");
 		Login expert = onlineExpert(admin());
+		flags("live-tracking=on");
 		agree(expert).ok();
 		call(HttpMethod.DELETE, SHARING, expert, null).ok();
 		assertThat(get("/users/me/export", expert).ok().body()).contains("locationSharingConsents", "2026-12");

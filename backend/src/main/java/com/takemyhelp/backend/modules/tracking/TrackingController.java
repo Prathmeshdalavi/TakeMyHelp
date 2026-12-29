@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** The customer's view of an expert on the way, and the expert's own switch for it. */
+/** The customer's view of an expert on the way, and the expert's agreement to it. */
 @RestController
 @RequestMapping("/api/v1")
 public class TrackingController {

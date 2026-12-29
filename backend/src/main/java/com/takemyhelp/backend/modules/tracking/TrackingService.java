@@ -28,9 +28,9 @@ import com.takemyhelp.backend.modules.helper.service.ExpertService;
 @Transactional
 public class TrackingService {
 
-	static final String FLAG = "live-tracking";
+	public static final String FLAG = "live-tracking";
 	/** Change this whenever the wording the worker agrees to changes: everyone is then asked again. */
-	static final String CONSENT_VERSION = "2026-12";
+	public static final String CONSENT_VERSION = "2026-12b";
 
 	/** A booking whose expert the customer may see now. Parameters: consent version, seconds before the start. */
 	private static final String SHARED = """
@@ -152,7 +152,7 @@ public class TrackingService {
 		return sharing(expert);
 	}
 
-	/** Always allowed, whatever the state of the feature or the account. */
+	/** Always allowed. Hides the expert at once; they have to agree again before they can next go online. */
 	public Map<String, Object> withdraw(UUID expert) {
 		if (db.update("UPDATE location_sharing_consents SET withdrawn_at = now() WHERE expert_id = ? "
 				+ "AND withdrawn_at IS NULL", expert) > 0) {

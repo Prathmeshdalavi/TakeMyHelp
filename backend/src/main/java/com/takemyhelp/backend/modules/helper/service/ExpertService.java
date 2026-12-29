@@ -27,6 +27,7 @@ import com.takemyhelp.backend.modules.configuration.ConfigContext;
 import com.takemyhelp.backend.modules.configuration.ConfigSnapshot;
 import com.takemyhelp.backend.modules.configuration.ConfigurationService;
 import com.takemyhelp.backend.modules.configuration.SettingCatalog;
+import com.takemyhelp.backend.modules.tracking.TrackingService;
 
 /** Expert profile, onboarding, KYC documents and online state. */
 @Service
@@ -195,6 +196,13 @@ public class ExpertService {
 						"Finish your profile and document verification to go online");
 			}
 			onboarding.requireMayWork(userId);
+			// Being seen by the customer they travel to is a condition of working while tracking is on.
+			if (settings.featureOn(configuration.current(), TrackingService.FLAG, false)
+					&& db.count("SELECT count(*) FROM location_sharing_consents WHERE expert_id = ? "
+							+ "AND withdrawn_at IS NULL AND version = ?", userId, TrackingService.CONSENT_VERSION) == 0) {
+				throw new ApiException(ErrorCode.INVALID_STATE,
+						"Agree to share your location with customers to go online. If you are not asked, update the app.");
+			}
 			if (db.count("SELECT count(*) FROM leaves WHERE expert_id = ? AND status = 'APPROVED' "
 					+ "AND ? BETWEEN from_date AND to_date", userId, schedule.today()) > 0) {
 				throw new ApiException(ErrorCode.INVALID_STATE, "You are on leave today");
