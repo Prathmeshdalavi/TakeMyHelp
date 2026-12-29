@@ -12,11 +12,15 @@ import 'customer_sharing.dart';
 import 'work_store.dart';
 
 /// The server ignores a fix wider than this.
-const _worstAccuracyMetres = 50;
+const worstAccuracyMetres = 50;
 
 /// How many ticks pass between checks that the server still has the expert
 /// online: once a minute.
 const _ticksPerStatusCheck = 4;
+
+/// The background stream has died without saying so when this many ticks in a
+/// row the phone gave a good position only because it was asked.
+const _ticksWithoutStream = 4;
 
 /// [on] while the location is being shared. [problem] is what is stopping it or
 /// limiting it, in words the expert can act on. [stalled] while no usable
@@ -24,6 +28,26 @@ const _ticksPerStatusCheck = 4;
 typedef Sharing = ({bool on, String? problem, bool stalled});
 
 const Sharing _idle = (on: false, problem: null, stalled: false);
+
+/// The time, which tests replace.
+final nowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// A position and when it was read: an old one means the signal is lost.
+typedef MyPlace = ({GeoFix fix, DateTime when});
+
+/// Where this phone last was while its position was being shared, for the map
+/// on the job screen. Null while offline.
+class MyPosition extends Notifier<MyPlace?> {
+  @override
+  MyPlace? build() => null;
+
+  void set(GeoFix? fix) =>
+      state = fix == null ? null : (fix: fix, when: ref.read(nowProvider)());
+}
+
+final myPositionProvider = NotifierProvider<MyPosition, MyPlace?>(
+  MyPosition.new,
+);
 
 /// Tells the server where the expert is, only while they are online and signed
 /// in. Sharing starts with the app on screen and then carries on with it
@@ -34,6 +58,11 @@ const Sharing _idle = (on: false, problem: null, stalled: false);
 class LocationSharing extends Notifier<Sharing> {
   Timer? _timer;
   StreamSubscription<GeoFix>? _positions;
+
+  /// Whether the stream has ended while the app still listens. Android drops it
+  /// for good when location is switched off, and does not bring it back.
+  bool _broken = false;
+  int _silent = 0;
 
   /// The newest position from the stream that has not been sent.
   GeoFix? _latest;
@@ -98,13 +127,19 @@ class LocationSharing extends Notifier<Sharing> {
     if (!_wanted) {
       _halt();
       _ask = true;
+      ref.read(myPositionProvider.notifier).set(null);
       if (!ref.read(sessionProvider).signedIn) _notice = null;
       state = (on: false, problem: _notice, stalled: false);
       return;
     }
     _notice = null;
     // A background location service may only be started from the screen.
-    if (_timer != null || !_onScreen) return;
+    if (!_onScreen) return;
+    if (_timer != null) {
+      // Back on screen, where a stream may be started again.
+      if (_positions == null || _broken) unawaited(_tick(_run));
+      return;
+    }
     final run = _run;
     _ticks = 0;
     _timer = Timer.periodic(locationEvery, (_) => _tick(run));
@@ -122,6 +157,8 @@ class LocationSharing extends Notifier<Sharing> {
     _positions?.cancel();
     _positions = null;
     _latest = null;
+    _broken = false;
+    _silent = 0;
   }
 
   Future<void> _tick(int run) async {
@@ -160,6 +197,10 @@ class LocationSharing extends Notifier<Sharing> {
       if (stale()) return;
 
       var limit = state.problem;
+      // Location is on and allowed here. Off screen the broken stream is kept:
+      // it holds the service that lets the timer go on reading the position,
+      // and Android does not let that start again from there.
+      if (_broken && _onScreen) _stopPositions();
       if (_positions == null) {
         final visible = await source.canShowBackgroundSharing(ask: asking);
         if (stale()) return;
@@ -171,18 +212,28 @@ class LocationSharing extends Notifier<Sharing> {
           _positions = source
               .positions(customerMaySee: seen)
               .listen(
-                (fix) => _latest = fix,
-                // The timer reads the position itself and says what is wrong.
-                onError: (Object _) {},
+                (fix) {
+                  _latest = fix;
+                  _broken = false;
+                  _silent = 0;
+                },
+                // The timer reads the position itself, says what is wrong and
+                // starts the stream again.
+                onError: (Object _) => _broken = true,
+                onDone: () => _broken = true,
               );
         }
       }
       state = (on: true, problem: limit, stalled: state.stalled);
 
-      final at = _latest ?? await source.current();
+      final streamed = _latest;
+      final at = streamed ?? await source.current();
       _latest = null;
       if (stale()) return;
-      final rough = at.accuracy > _worstAccuracyMetres;
+      final rough = at.accuracy > worstAccuracyMetres;
+      if (streamed == null && !rough && ++_silent >= _ticksWithoutStream) {
+        _broken = true;
+      }
       state = (
         on: true,
         problem: rough
@@ -193,11 +244,17 @@ class LocationSharing extends Notifier<Sharing> {
         stalled: rough || !_valid(at),
       );
       if (!_valid(at)) return;
-      await backend.put('/experts/me/location', {
-        'latitude': at.latitude,
-        'longitude': at.longitude,
-        'accuracyMeters': at.accuracy,
-      });
+      try {
+        await backend.put('/experts/me/location', {
+          'latitude': at.latitude,
+          'longitude': at.longitude,
+          'accuracyMeters': at.accuracy,
+        });
+      } finally {
+        // After the server has it, since the road is worked out from there. The
+        // map moves without the server too.
+        if (!stale()) ref.read(myPositionProvider.notifier).set(at);
+      }
     } on AppException catch (e) {
       if (stale()) return;
       // A failed request is left to the next tick; being offline has its own

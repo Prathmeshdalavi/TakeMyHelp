@@ -18,6 +18,7 @@ class Job {
     this.answerWithin,
     this.completionCodeRequired = false,
     this.extraRequested,
+    this.home,
   });
 
   /// The customer's finishing code must be sent with this job.
@@ -35,6 +36,10 @@ class Job {
 
   /// Shown only after the job is accepted.
   final String address;
+
+  /// Where the customer lives. Null until the job is accepted and after the
+  /// visit.
+  final ({double latitude, double longitude})? home;
 
   /// 0 when the server does not know where the expert is.
   final double distanceKm;
@@ -76,6 +81,13 @@ class Job {
       completionCodeRequired: json['completionCodeRequired'] == true,
       extraRequested: switch (json['extensionRequest']) {
         {'status': 'PENDING', 'minutes': final num m} => m.round(),
+        _ => null,
+      },
+      home: switch ((json['latitude'], json['longitude'])) {
+        (final num lat, final num lng) => (
+          latitude: lat.toDouble(),
+          longitude: lng.toDouble(),
+        ),
         _ => null,
       },
     );

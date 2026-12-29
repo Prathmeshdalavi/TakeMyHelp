@@ -45,6 +45,7 @@ class _Phone extends GeolocatorPlatform {
   double longitude = 72.97;
   double accuracy = 10;
   Object? failure;
+  int streams = 0;
   Completer<void>? hold;
   int asked = 0;
 
@@ -54,6 +55,11 @@ class _Phone extends GeolocatorPlatform {
   LocationSettings? streamSettings;
 
   bool get listening => stream?.hasListener ?? false;
+
+  /// What Android does when location is switched off: an error, and then
+  /// nothing ever again on this stream.
+  void dropStream() =>
+      stream!.addError(const LocationServiceDisabledException());
 
   void move(double latitude) =>
       stream!.add(_position(latitude, longitude, accuracy));
@@ -82,6 +88,7 @@ class _Phone extends GeolocatorPlatform {
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
     streamSettings = locationSettings;
+    streams++;
     return (stream = StreamController<Position>()).stream;
   }
 }
@@ -483,6 +490,108 @@ void main() {
         sharing().problem,
         'Location sharing is off. Go offline and online again.',
       );
+      await online(tester, false);
+    });
+  });
+
+  group('location switched off and on again', () {
+    testWidgets('on screen the stream starts again', (tester) async {
+      await start(tester);
+      await online(tester);
+      expect(phone.streams, 1);
+
+      phone
+        ..serviceOn = false
+        ..dropStream();
+      await tick(tester);
+      expect(sharing().problem, 'Turn on location to get job requests.');
+      expect(sharing().stalled, isTrue);
+      expect(sent(), 1);
+
+      phone.serviceOn = true;
+      await tick(tester);
+      expect(phone.streams, 2);
+      expect(phone.listening, isTrue);
+      expect(sharing(), (on: true, problem: null, stalled: false));
+      phone.move(19.6);
+      await tick(tester);
+      expect(latitudeSent(), 19.6);
+      await online(tester, false);
+    });
+
+    testWidgets('locked it keeps sending, and the stream returns on screen', (
+      tester,
+    ) async {
+      await start(tester);
+      await online(tester);
+      lockPhone(tester);
+      phone
+        ..serviceOn = false
+        ..dropStream();
+      await tick(tester);
+      expect(sent(), 1);
+
+      phone
+        ..serviceOn = true
+        ..latitude = 19.7;
+      await tick(tester);
+      // The service must stay: Android would not let it start again from here.
+      expect(phone.listening, isTrue);
+      expect(phone.streams, 1);
+      expect(sent(), 2);
+      expect(latitudeSent(), 19.7);
+
+      openApp(tester);
+      await settle(tester);
+      expect(phone.streams, 2);
+      expect(sent(), 3);
+      await online(tester, false);
+    });
+
+    testWidgets('a stream that goes silent is started again', (tester) async {
+      await start(tester);
+      await online(tester);
+      for (var i = 0; i < 6; i++) {
+        phone.move(19.3);
+        await tick(tester);
+      }
+      expect(phone.streams, 1);
+
+      for (var i = 0; i < 5; i++) {
+        await tick(tester);
+      }
+      expect(phone.streams, 2);
+      await online(tester, false);
+    });
+
+    testWidgets('permission taken and given back during a visit', (
+      tester,
+    ) async {
+      await start(tester);
+      await online(tester);
+      server.answers['GET /experts/me/jobs/active'] = (
+        200,
+        {'id': 'j1', 'service': 'Cleaning', 'durationMinutes': 60},
+      );
+      server.answers['GET /experts/me'] = (200, {'online': true});
+      server.answers['GET /experts/me/today'] = (
+        200,
+        {'jobsToday': 0, 'earnedToday': 0, 'minutesToday': 0},
+      );
+      // Not awaited: its requests only move while frames are pumped.
+      unawaited(c.read(workProvider.notifier).restore());
+      await settle(tester);
+      await settle(tester);
+      expect(c.read(workProvider).active, isNotNull);
+      phone.permission = LocationPermission.denied;
+      await tick(tester);
+      expect(phone.listening, isFalse);
+      expect(sharing().stalled, isTrue);
+
+      phone.permission = LocationPermission.whileInUse;
+      await tick(tester);
+      expect(phone.listening, isTrue);
+      expect(sharing(), (on: true, problem: null, stalled: false));
       await online(tester, false);
     });
   });

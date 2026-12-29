@@ -17,10 +17,12 @@ import '../../../shared/widgets/guard.dart';
 import '../../../shared/widgets/task_art.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../support/presentation/sos_sheet.dart';
+import '../data/job_route.dart';
 import '../data/work_store.dart';
 import '../domain/job.dart';
-import 'customer_sharing_card.dart';
+import 'customer_sharing_terms.dart';
 import 'job_done_view.dart';
+import 'job_map.dart';
 import 'visit_safety.dart';
 
 /// The live job: travel, check in with the customer's code, work, finish.
@@ -45,6 +47,12 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     super.initState();
     _code.addListener(() => setState(() => _wrongCode = false));
     if (ref.read(workProvider).stage == JobStage.working) _startClock();
+    // Someone already online when tracking was switched on has not been asked.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(workProvider).stage == JobStage.onTheWay) {
+        agreeToBeSeen(context, ref);
+      }
+    });
   }
 
   void _startClock() {
@@ -238,11 +246,15 @@ class _JobScreenState extends ConsumerState<JobScreen> {
           const SizedBox(height: 12),
         ],
         ...switch (stage) {
-          JobStage.onTheWay => [
-            ..._travel(job),
-            const SizedBox(height: 12),
-            const CustomerSharingCard(),
-          ],
+          JobStage.onTheWay => _travel(
+            job,
+            // By road when that is known, or else the server's estimate. Neither
+            // holds while the phone does not know where it is.
+            switch (ref.watch(jobTripProvider)) {
+              final trip? when trip.lost => 0,
+              final trip => trip?.minutes ?? job.etaMinutes,
+            },
+          ),
           JobStage.arrived => _arrived(job, work),
           _ => _working(job, work),
         },
@@ -306,24 +318,8 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     );
   }
 
-  List<Widget> _travel(Job job) => [
-    ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 240,
-        child: Semantics(
-          label: 'Map of the route to ${job.area}',
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 0.82),
-            duration: const Duration(seconds: 9),
-            builder: (context, v, _) => CustomPaint(
-              size: Size.infinite,
-              painter: MapPainter(route: true, progress: v),
-            ),
-          ),
-        ),
-      ),
-    ),
+  List<Widget> _travel(Job job, int minutes) => [
+    JobMap(job: job),
     const SizedBox(height: 14),
     _CustomerCard(job: job),
     const SizedBox(height: 12),
@@ -340,9 +336,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         foregroundColor: AppColors.lavenderDeep,
       ),
       icon: const Icon(Icons.navigation_rounded),
-      label: Text(
-        job.etaMinutes > 0 ? 'Navigate · ${job.etaMinutes} min' : 'Navigate',
-      ),
+      label: Text(minutes > 0 ? 'Navigate · $minutes min' : 'Navigate'),
     ),
   ];
 
