@@ -20,7 +20,7 @@ class ReferTab extends ConsumerWidget {
     final referrals = ref.watch(referProvider);
     final session = ref.watch(sessionProvider);
     final demo = ref.watch(backendProvider) == null;
-    final code = 'HER-${session.expertId.substring(3)}';
+    final code = referralCode(session.expertId);
     return SafeArea(
       bottom: false,
       child: Column(

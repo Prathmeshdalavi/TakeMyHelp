@@ -31,8 +31,8 @@ In production serve it over HTTPS only, so the refresh cookie is sent.
 ## Docker
 
 ```
-docker build -t hercare-admin-web .
-docker run -p 8088:80 -e API_UPSTREAM=http://backend:8080 hercare-admin-web
+docker build -t takemyhelp-admin-web .
+docker run -p 8088:80 -e API_UPSTREAM=http://backend:8080 takemyhelp-admin-web
 ```
 
 The container serves plain HTTP; put TLS in front of it and pass the original `Host` and

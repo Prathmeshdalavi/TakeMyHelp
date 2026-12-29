@@ -55,8 +55,8 @@ cannot approve money or sensitive changes during that time).
 ## Build and run
 
 ```bash
-docker build -t hercare-backend:<version> backend
-docker run -d --env-file /secure/hercare.env -v hercare-uploads:/app/storage -p 127.0.0.1:8080:8080 hercare-backend:<version>
+docker build -t takemyhelp-backend:<version> backend
+docker run -d --env-file /secure/takemyhelp.env -v takemyhelp-uploads:/app/storage -p 127.0.0.1:8080:8080 takemyhelp-backend:<version>
 ```
 
 The Docker image has not been built or run on the development machine (no Docker daemon there). CI builds it and runs it with the production profile against a new database (`scripts/ci/container-check.sh`).
@@ -96,7 +96,7 @@ and Windows 10 or later.
 $env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
 .\scripts\db-backup.ps1 -HostName <host> -User <user> -Database takemyhelp -StorageDir <dir>
 .\scripts\db-backup-verify.ps1 -BackupDir backups\<stamp>
-.\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase helper_app_restored -StorageDir <new empty folder>
+.\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase takemyhelp_restored -StorageDir <new empty folder>
 ```
 
 - **Verify:** `db-backup-verify.ps1` checks the checksums, the passphrase and the integrity, and reads the dump

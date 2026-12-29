@@ -26,16 +26,16 @@ jobs:
       postgres:
         image: ${{ matrix.database }}
         env:
-          POSTGRES_DB: hercare_test
-          POSTGRES_USER: hercare
+          POSTGRES_DB: takemyhelp_test
+          POSTGRES_USER: takemyhelp
           POSTGRES_PASSWORD: ci_password
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U hercare -d hercare_test" --health-interval 5s --health-timeout 3s --health-retries 10
+          --health-cmd "pg_isready -U takemyhelp -d takemyhelp_test" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       # Enables the database integration tests; they refuse a URL without "test" in it.
-      TEST_DB_URL: jdbc:postgresql://localhost:5432/hercare_test
-      TEST_DB_USER: hercare
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/takemyhelp_test
+      TEST_DB_USER: takemyhelp
       TEST_DB_PASSWORD: ci_password
       # The zone tests assert that the intended coverage engine really ran.
       TEST_EXPECT_POSTGIS: ${{ matrix.postgis }}
@@ -72,10 +72,10 @@ jobs:
         # A failure is repeated as an annotation, so its cause can be read without the full log.
         run: |
           set -o pipefail
-          docker build --progress=plain --build-arg JAVA_VERSION=${{ matrix.java }} -t hercare-backend:ci . 2>&1 | tee "$RUNNER_TEMP/image.log" || {
+          docker build --progress=plain --build-arg JAVA_VERSION=${{ matrix.java }} -t takemyhelp-backend:ci . 2>&1 | tee "$RUNNER_TEMP/image.log" || {
             why=$(grep -E "ERROR|rror:|toomanyrequests|Could not|timed? ?out" "$RUNNER_TEMP/image.log" | tail -n 12 | cut -c1-300 | sed "s/%/%25/g" | awk '{printf "%s%%0A", $0}')
             echo "::error title=Image build failed::${why}"
             exit 1
           }
       - name: Run the container and check database, migrations and health
-        run: bash ../scripts/ci/container-check.sh hercare-backend:ci
+        run: bash ../scripts/ci/container-check.sh takemyhelp-backend:ci

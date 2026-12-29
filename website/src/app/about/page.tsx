@@ -6,7 +6,7 @@ import { Section } from '../../components/ui/Section';
 import { AREAS_TEXT } from '../../content/site';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata('/about', 'About Us', `About Takemyhelp, an upcoming home services platform. Planned launch areas: ${AREAS_TEXT}.`);
+export const metadata = pageMetadata('/about', 'About Us', `About TakeMyHelp, an upcoming home services platform. Planned launch areas: ${AREAS_TEXT}.`);
 
 // Proposed company statements: they need the owner's approval before launch.
 const VISION = 'To make finding home help simple and respectful, for households and for the people who do the work.';
@@ -20,8 +20,8 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About Takemyhelp">
-        Takemyhelp is an upcoming maid booking and home services platform. It is being built to connect households with
+      <PageHeader title="About TakeMyHelp">
+        TakeMyHelp is an upcoming maid booking and home services platform. It is being built to connect households with
         home-help professionals. Planned launch areas: {AREAS_TEXT}.
       </PageHeader>
 

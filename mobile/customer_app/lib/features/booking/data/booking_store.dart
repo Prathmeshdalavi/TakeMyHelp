@@ -282,7 +282,7 @@ class BookingStore extends Notifier<List<Booking>> {
   /// Turns the draft into a paid booking and returns it. Demo only.
   Booking create(BookingDraft draft, {required String paidWith}) {
     _seq += 1;
-    final id = 'HC$_seq';
+    final id = 'TMH$_seq';
     final otp = (_seq * 7919 % 900 + 100).toString();
     final booking = Booking(
       id: id,

@@ -71,7 +71,7 @@ broken.forEach((b) => console.log(`  FAILED: ${b}`));
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const rows = [...classes].sort().map(([id, r]) =>
-    `| ${id.replace('com.helper_backend.', '')} | ${r.tests} | ${r.failures} | ${r.errors} | ${r.skipped} |`);
+    `| ${id.replace('com.takemyhelp.backend.', '')} | ${r.tests} | ${r.failures} | ${r.errors} | ${r.skipped} |`);
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
     '## Backend tests', '',
     `Java ${java}`, '',

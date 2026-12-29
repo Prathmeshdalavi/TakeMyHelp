@@ -36,7 +36,7 @@ class InsuranceScreen extends ConsumerWidget {
     final covered = demo || issued != null;
     final cover = issued?.cover ?? (_health ? 100000 : 200000);
     final policy =
-        issued?.number ?? (_health ? 'HC-HLT-204518' : 'HC-ACC-908231');
+        issued?.number ?? (_health ? 'TMH-HLT-204518' : 'TMH-ACC-908231');
     final till = issued?.validTill;
     final plan = issued?.plan ?? 'TakeMyHelp Family';
     final validTill = till == null

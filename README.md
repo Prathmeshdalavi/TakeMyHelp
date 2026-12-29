@@ -24,4 +24,7 @@ cd mobile/customer_app && flutter run --dart-define-from-file=env/dev.json
 cd admin-web && npm install && npm run dev # http://localhost:5173
 ```
 
+A computer set up before the project was renamed to TakeMyHelp still has the database role `hercare`
+and `helper_app*` names: see "Data from before the rebrand" in [local setup](docs/local-setup.md).
+
 Requires JDK 17, Flutter 3.x, Node 22, Docker. Read `docs/onboarding.md` next. Backend details (run, test, deploy, API) are in `backend/docs/`.

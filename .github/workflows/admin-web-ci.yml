@@ -46,18 +46,20 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: hercare_admin_dev_test
-          POSTGRES_USER: hercare
+          POSTGRES_DB: takemyhelp_admin_dev_test
+          POSTGRES_USER: takemyhelp
           POSTGRES_PASSWORD: ci_password
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U hercare -d hercare_admin_dev_test" --health-interval 5s --health-timeout 3s --health-retries 10
+          --health-cmd "pg_isready -U takemyhelp -d takemyhelp_admin_dev_test" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       # Everything here is a throwaway value for a database that exists only during this job.
       E2E_API: http://127.0.0.1:8090/api/v1
       E2E_BASE_URL: http://localhost:8088
       E2E_BROWSER: chrome
       E2E_PGPORT: "5432"
+      E2E_PGUSER: takemyhelp
+      E2E_DB: takemyhelp_admin_dev_test
       PGPASSWORD: ci_password
       E2E_SECURE_COOKIE: "1"
     steps:
@@ -80,8 +82,8 @@ jobs:
         working-directory: backend
         env:
           SPRING_PROFILES_ACTIVE: dev
-          DB_URL: jdbc:postgresql://127.0.0.1:5432/hercare_admin_dev_test
-          DB_USERNAME: hercare
+          DB_URL: jdbc:postgresql://127.0.0.1:5432/takemyhelp_admin_dev_test
+          DB_USERNAME: takemyhelp
           DB_PASSWORD: ci_password
           ADMIN_EMAIL: owner@e2e.test
           ADMIN_PASSWORD: E2e-only-Owner-1!
@@ -92,15 +94,15 @@ jobs:
             --admin.insecure-cookie=false --rules.enforce-operating-hours=false \
             --admin.rate.requests-per-minute=100000 --admin.rate.changes-per-minute=100000 \
             --admin.rate.exports-per-minute=1000 > "$RUNNER_TEMP/backend.log" 2>&1 &
-          timeout 180 bash -c 'until grep -q "Started HelperBackendApplication" "$RUNNER_TEMP/backend.log"; do
+          timeout 180 bash -c 'until grep -q "Started TakeMyHelpBackendApplication" "$RUNNER_TEMP/backend.log"; do
             grep -q "Application run failed" "$RUNNER_TEMP/backend.log" && exit 1; sleep 3; done' ||
             { grep -E "ERROR|Caused by" "$RUNNER_TEMP/backend.log" | head -n 20; echo "::error::The backend did not start"; exit 1; }
       - name: Build and run the dashboard image
         working-directory: admin-web
         run: |
-          docker build -t hercare-admin-web:ci .
+          docker build -t takemyhelp-admin-web:ci .
           docker run -d --name admin-web -p 8088:80 --add-host=host.docker.internal:host-gateway \
-            -e API_UPSTREAM=http://host.docker.internal:8090 hercare-admin-web:ci
+            -e API_UPSTREAM=http://host.docker.internal:8090 takemyhelp-admin-web:ci
           timeout 60 bash -c 'until curl -sf http://localhost:8088/ > /dev/null; do sleep 2; done'
           docker exec admin-web nginx -t
       - name: Check the container

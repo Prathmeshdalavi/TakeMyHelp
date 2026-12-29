@@ -1,7 +1,7 @@
 import { LegalPage } from '../../components/legal/LegalPage';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata('/worker-terms', 'Worker Terms (draft)', 'Draft Takemyhelp Worker Terms, pending legal review.');
+export const metadata = pageMetadata('/worker-terms', 'Worker Terms (draft)', 'Draft TakeMyHelp Worker Terms, pending legal review.');
 
 export default function WorkerTermsPage() {
   return (

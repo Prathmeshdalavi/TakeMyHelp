@@ -1,9 +1,9 @@
 # Runs the whole backend test suite against a brand new database, then drops that database.
-# It only ever creates and drops a database it named itself (hercare_test_<time>_<n>), so it cannot
+# It only ever creates and drops a database it named itself (takemyhelp_test_<time>_<n>), so it cannot
 # touch your own data.
 #
 #   .\scripts\test-isolated.ps1 -Port 5432 -User postgres          (set $env:PGPASSWORD first if needed)
-#   .\scripts\test-isolated.ps1 -Port 5434 -User hercare -Runs 3
+#   .\scripts\test-isolated.ps1 -Port 5434 -User takemyhelp -Runs 3
 #
 # -JavaHome runs the build on another JDK (for example a JDK 21) without changing your system setup.
 param(
@@ -28,7 +28,7 @@ Set-Location (Join-Path $PSScriptRoot "..\backend")
 $stamp = Get-Date -Format "yyyyMMddHHmmss"
 $failed = 0
 for ($run = 1; $run -le $Runs; $run++) {
-  $name = "hercare_test_${stamp}_$run"
+  $name = "takemyhelp_test_${stamp}_$run"
   & "$PgBin\createdb.exe" -h $DbHost -p $Port -U $User -w $name
   if ($LASTEXITCODE -ne 0) { throw "Could not create $name" }
   try {

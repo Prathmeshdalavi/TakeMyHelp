@@ -15,5 +15,5 @@
 
 Error codes and HTTP statuses: `shared/contracts/error-codes.json`.
 Public routes: the pre-login auth steps, `/api/v1/system/ping`, `/actuator/health/**`, and the signed payment
-webhook. The full access table is `backend/src/main/java/com/helper_backend/config/SecurityRules.java`.
+webhook. The full access table is `backend/src/main/java/com/takemyhelp/backend/config/SecurityRules.java`.
 Roles: `/api/v1/admin/**` ADMIN, `/api/v1/experts/**` HELPER, booking and payment routes CUSTOMER.

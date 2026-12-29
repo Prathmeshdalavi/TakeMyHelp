@@ -10,19 +10,19 @@ import { Section } from '../components/ui/Section';
 import { Steps } from '../components/ui/Steps';
 import { AREAS_TEXT, COPY, CUSTOMER_STEPS, FAQS, LAUNCH_AREAS, PARTNER_STEPS, SERVICES, SITE_URL, serviceId } from '../content/site';
 
-const title = 'Maid Services in Mumbai, Navi Mumbai & Thane | Takemyhelp';
+const title = 'Maid Services in Mumbai, Navi Mumbai & Thane | TakeMyHelp';
 const description =
-  'Takemyhelp: maid booking, home cleaning, cooking and everyday home help. Planned launch areas: Mumbai, Navi Mumbai and Thane.';
+  'TakeMyHelp: maid booking, home cleaning, cooking and everyday home help. Planned launch areas: Mumbai, Navi Mumbai and Thane.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: '/' },
-  openGraph: { title, description, url: '/', siteName: 'Takemyhelp', locale: 'en_IN', type: 'website' },
+  openGraph: { title, description, url: '/', siteName: 'TakeMyHelp', locale: 'en_IN', type: 'website' },
   twitter: { card: 'summary', title, description },
 };
 
-const organisation = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Takemyhelp', url: SITE_URL };
+const organisation = { '@context': 'https://schema.org', '@type': 'Organization', name: 'TakeMyHelp', url: SITE_URL };
 
 const REASONS = [
   { icon: MapPin, title: 'Planned around your city', text: `We are preparing to launch in ${AREAS_TEXT}.` },
@@ -65,7 +65,7 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section id="why" title="Why Takemyhelp">
+      <Section id="why" title="Why TakeMyHelp">
         <ul className="rise grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {REASONS.map(({ icon, title, text }) => (
             <li key={title}>

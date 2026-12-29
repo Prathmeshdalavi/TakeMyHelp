@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 
 export const API = process.env.E2E_API ?? "http://127.0.0.1:8090/api/v1";
-export const DB = process.env.E2E_DB ?? "hercare_admin_dev_test";
+export const DB = process.env.E2E_DB ?? "takemyhelp_admin_dev_test";
 export const PASSWORD = "E2e-only-Passw0rd!";
 export const OWNER = { email: "owner@e2e.test", password: "E2e-only-Owner-1!", phone: "9000000001" };
 export const ROLES = [
@@ -27,7 +27,7 @@ export function sql(statement) {
     [
       "-h", process.env.E2E_PGHOST ?? "127.0.0.1",
       "-p", process.env.E2E_PGPORT ?? "5434",
-      "-U", process.env.E2E_PGUSER ?? "hercare",
+      "-U", process.env.E2E_PGUSER ?? "takemyhelp",
       "-d", DB,
       "-v", "ON_ERROR_STOP=1",
       "-Atc", statement,

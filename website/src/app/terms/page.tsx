@@ -1,7 +1,7 @@
 import { LegalPage } from '../../components/legal/LegalPage';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata('/terms', 'Terms and Conditions (draft)', 'Draft Takemyhelp Terms and Conditions, pending legal review.');
+export const metadata = pageMetadata('/terms', 'Terms and Conditions (draft)', 'Draft TakeMyHelp Terms and Conditions, pending legal review.');
 
 export default function TermsPage() {
   return (

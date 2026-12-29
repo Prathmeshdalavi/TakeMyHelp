@@ -4,7 +4,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/cancellation-refund',
   'Cancellation and Refund Policy (draft)',
-  'Draft Takemyhelp Cancellation and Refund Policy, pending legal review.',
+  'Draft TakeMyHelp Cancellation and Refund Policy, pending legal review.',
 );
 
 export default function CancellationRefundPage() {

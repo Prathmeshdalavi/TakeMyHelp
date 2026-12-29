@@ -31,7 +31,7 @@ export function Header() {
       <span aria-hidden="true" className="scroll-progress" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" onClick={close} className="text-2xl font-extrabold tracking-tight">
-          Takemyhelp
+          TakeMyHelp
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">

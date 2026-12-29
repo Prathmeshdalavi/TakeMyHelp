@@ -9,7 +9,7 @@ import { pageMetadata } from '../../lib/metadata';
 export const metadata = pageMetadata(
   '/safety',
   'Our Approach to Safety',
-  'How Takemyhelp is preparing its safety approach, support and data protection. Details will be announced before launch.',
+  'How TakeMyHelp is preparing its safety approach, support and data protection. Details will be announced before launch.',
 );
 
 const TOPICS = [

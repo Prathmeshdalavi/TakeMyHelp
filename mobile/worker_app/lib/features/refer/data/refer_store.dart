@@ -11,6 +11,11 @@ class Referral {
   final String status;
 }
 
+/// The code a worker shares, built from their expert number ("TMH-100002", or "HC-100002"
+/// for accounts made before the rebrand). The server matches referrals by phone number, not by
+/// this code, so codes shared earlier with a "HER-" prefix lose nothing.
+String referralCode(String expertId) => 'TMH-${expertId.split('-').last}';
+
 class ReferNotifier extends Notifier<List<Referral>> {
   @override
   List<Referral> build() {

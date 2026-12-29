@@ -5,6 +5,6 @@ export function pageMetadata(path: string, title: string, description: string): 
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title: `${title} | Takemyhelp`, description, url: path, siteName: 'Takemyhelp', locale: 'en_IN', type: 'website' },
+    openGraph: { title: `${title} | TakeMyHelp`, description, url: path, siteName: 'TakeMyHelp', locale: 'en_IN', type: 'website' },
   };
 }
