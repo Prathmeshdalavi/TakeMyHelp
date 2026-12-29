@@ -13,7 +13,7 @@ param(
   [string]$HostName = "localhost",
   [int]$Port = 5432,
   [string]$Database = "takemyhelp",
-  [string]$User = "hercare",
+  [string]$User = "takemyhelp",
   [string]$StorageDir = "backend/var/storage",
   [string]$OutDir = "backups",
   [string]$PgBin = "",

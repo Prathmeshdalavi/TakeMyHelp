@@ -11,7 +11,7 @@ repository root unless a `cd` is shown.
 docker compose up -d
 ```
 
-Creates `takemyhelp`, user `hercare`, password `hercare_dev_password`: the dev defaults, nothing else to set.
+Creates `takemyhelp`, user `takemyhelp`, password `takemyhelp_dev_password`: the dev defaults, nothing else to set.
 If port 5432 is already taken by an installed PostgreSQL, set `DB_PORT=5433` in `.env` and
 `DB_URL=jdbc:postgresql://localhost:5433/takemyhelp` for the backend.
 
@@ -20,10 +20,10 @@ If port 5432 is already taken by an installed PostgreSQL, set `DB_PORT=5433` in 
 Create a separate database so existing data is not touched (you are asked for the `postgres` password):
 
 ```powershell
-psql -U postgres -c "CREATE ROLE hercare LOGIN PASSWORD 'hercare_dev_password';" -c "CREATE DATABASE helper_app_dev OWNER hercare;"
+psql -U postgres -c "CREATE ROLE takemyhelp LOGIN PASSWORD 'takemyhelp_dev_password';" -c "CREATE DATABASE takemyhelp_dev OWNER takemyhelp;"
 ```
 
-then set `DB_URL=jdbc:postgresql://localhost:5432/helper_app_dev` (below).
+then set `DB_URL=jdbc:postgresql://localhost:5432/takemyhelp_dev` (below).
 
 > **Using an existing database:** on start, Flyway upgrades it to the latest version (V5 to V12 add
 > tables, columns and rows, widen two check constraints and relax `users.full_name` to nullable). Rehearse
@@ -37,9 +37,9 @@ then set `DB_URL=jdbc:postgresql://localhost:5432/helper_app_dev` (below).
 ```bat
 cd backend
 set SPRING_PROFILES_ACTIVE=dev
-set DB_URL=jdbc:postgresql://localhost:5432/helper_app_dev
-set DB_USERNAME=hercare
-set DB_PASSWORD=hercare_dev_password
+set DB_URL=jdbc:postgresql://localhost:5432/takemyhelp_dev
+set DB_USERNAME=takemyhelp
+set DB_PASSWORD=takemyhelp_dev_password
 set ADMIN_PHONES=9000000013
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.jvmArguments=-Djdk.net.unixdomain.tmpdir=C:\no-such-dir-for-nio"
 ```
@@ -47,7 +47,7 @@ set ADMIN_PHONES=9000000013
 ### VS Code terminal (PowerShell)
 
 ```powershell
-$env:DB_URL="jdbc:postgresql://localhost:5432/helper_app_dev"; $env:DB_USERNAME="hercare"; $env:DB_PASSWORD="hercare_dev_password"; $env:ADMIN_PHONES="9000000013"
+$env:DB_URL="jdbc:postgresql://localhost:5432/takemyhelp_dev"; $env:DB_USERNAME="takemyhelp"; $env:DB_PASSWORD="takemyhelp_dev_password"; $env:ADMIN_PHONES="9000000013"
 ```
 
 ```powershell
@@ -87,11 +87,11 @@ Sample hospitals, extra shifts and an update: run `database/seeds/dev-seed.sql` 
 Integration tests need a **separate** database whose name contains `test`; they cancel waiting bookings in it.
 
 ```powershell
-psql -U postgres -c "CREATE DATABASE hercare_test OWNER hercare;"
+psql -U postgres -c "CREATE DATABASE takemyhelp_test OWNER takemyhelp;"
 ```
 
 ```powershell
-$env:TEST_DB_URL="jdbc:postgresql://localhost:5432/hercare_test"; $env:TEST_DB_USER="hercare"; $env:TEST_DB_PASSWORD="hercare_dev_password"; $env:DB_URL=$env:TEST_DB_URL; $env:DB_USERNAME="hercare"; $env:DB_PASSWORD="hercare_dev_password"
+$env:TEST_DB_URL="jdbc:postgresql://localhost:5432/takemyhelp_test"; $env:TEST_DB_USER="takemyhelp"; $env:TEST_DB_PASSWORD="takemyhelp_dev_password"; $env:DB_URL=$env:TEST_DB_URL; $env:DB_USERNAME="takemyhelp"; $env:DB_PASSWORD="takemyhelp_dev_password"
 ```
 
 ```powershell

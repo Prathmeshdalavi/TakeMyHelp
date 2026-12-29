@@ -252,7 +252,7 @@ class Booking {
   final String id;
   final String? _code;
 
-  /// The short number shown to people, e.g. "HC1002".
+  /// The short number shown to people, e.g. "TMH1002".
   String get code => _code ?? id;
 
   /// What cancelling now would cost, as the server sees it.

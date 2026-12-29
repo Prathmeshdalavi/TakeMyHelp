@@ -9,7 +9,7 @@ Admin web ───┘                                   │
 
 ## Backend: modular monolith
 
-One deployable, split into feature modules under `com.helper_backend.modules.*`
+One deployable, split into feature modules under `com.takemyhelp.backend.modules.*`
 (`auth user helper address catalog booking payment offer notification support admin`).
 Each module has `controller → service → repository → domain (+ dto)`.
 

@@ -4,16 +4,16 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 export PGPASSWORD=ci_password
-sql() { psql -h localhost -U hercare -v ON_ERROR_STOP=1 -qtA "$@"; }
+sql() { psql -h localhost -U takemyhelp -v ON_ERROR_STOP=1 -qtA "$@"; }
 
-version="$(sql -d hercare_test -c 'show server_version')"
-major="$(( $(sql -d hercare_test -c 'show server_version_num') / 10000 ))"
+version="$(sql -d takemyhelp_test -c 'show server_version')"
+major="$(( $(sql -d takemyhelp_test -c 'show server_version_num') / 10000 ))"
 [ "$major" = "$EXPECT_PG" ] || { echo "::error::Expected PostgreSQL $EXPECT_PG, the server is $version"; exit 1; }
 
 if [ "$EXPECT_POSTGIS" = true ]; then
-  sql -d hercare_test -c 'create database hercare_spatial'
-  sql -d hercare_spatial -f "$here/postgis-check.sql"
-  spatial="PostGIS $(sql -d hercare_spatial -c 'select postgis_lib_version()'): spatial queries passed (server check; the zone tests of the application run its PostGIS path)"
+  sql -d takemyhelp_test -c 'create database takemyhelp_spatial'
+  sql -d takemyhelp_spatial -f "$here/postgis-check.sql"
+  spatial="PostGIS $(sql -d takemyhelp_spatial -c 'select postgis_lib_version()'): spatial queries passed (server check; the zone tests of the application run its PostGIS path)"
 else
   spatial="PostGIS not part of this job"
 fi

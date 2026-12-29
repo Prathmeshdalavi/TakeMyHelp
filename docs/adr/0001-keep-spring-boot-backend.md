@@ -8,4 +8,6 @@
 
 **Decision:** Keep it unchanged as the platform API; do not introduce a second backend stack. Existing package `com.helper_backend` and `pom.xml` are preserved. Build as a modular monolith (see `docs/architecture.md`).
 
+> Later change (rebrand): the package is now `com.takemyhelp.backend`.
+
 **Consequences:** Flyway in `backend/` is the single schema source. New tooling (Flutter, React admin) was added around it. Payments/notifications are added as adapters later, with no new dependency chosen yet.

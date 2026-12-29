@@ -25,7 +25,7 @@ class Session {
   final String area;
   final String language;
 
-  /// The server's expert number, e.g. "HC-100002".
+  /// The server's expert number, e.g. "TMH-100002".
   final String? serverExpertId;
   final bool profileComplete;
 
@@ -56,7 +56,7 @@ class Session {
 
   String get expertId =>
       serverExpertId ??
-      'HC-${(phone ?? '000000').substring((phone?.length ?? 6) - 6)}';
+      'TMH-${(phone ?? '000000').substring((phone?.length ?? 6) - 6)}';
 
   Session copyWith({
     String? phone,

@@ -11,8 +11,8 @@ COPY src src
 RUN ./mvnw -q -B -DskipTests package
 
 FROM eclipse-temurin:${JAVA_VERSION}-jre
-RUN useradd --system --create-home hercare && mkdir -p /app/storage && chown -R hercare /app
-USER hercare
+RUN useradd --system --create-home takemyhelp && mkdir -p /app/storage && chown -R takemyhelp /app
+USER takemyhelp
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar app.jar
 ENV SPRING_PROFILES_ACTIVE=prod STORAGE_DIR=/app/storage

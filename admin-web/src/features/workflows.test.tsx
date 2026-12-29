@@ -33,7 +33,7 @@ describe("role based access", () => {
 });
 
 describe("payout approval", () => {
-  const row = { id: "p1", code: "HC-1", amount: 100, status: "processing", approvedBy: null };
+  const row = { id: "p1", code: "TMH-1", amount: 100, status: "processing", approvedBy: null };
 
   it("is not offered to whoever created the payout", () => {
     signedInAs("FINANCE", ["finance:write"], "maker");
@@ -111,18 +111,18 @@ describe("exports and lists", () => {
   const catalogue = {
     bookings: { columns: ["code", "status"], filters: ["status"], searchable: true, dateFilter: false, defaultSort: "-createdAt" },
   };
-  const page = { items: [{ id: "1", code: "HC1", status: "COMPLETED" }], page: 0, size: 20, total: 45, totalPages: 3 };
+  const page = { items: [{ id: "1", code: "TMH1", status: "COMPLETED" }], page: 0, size: 20, total: 45, totalPages: 3 };
 
   it("asks the server for the next page and for a search", async () => {
     signedInAs("OPERATIONS", ["bookings:read"]);
     server = fakeServer((call) => ({ data: call.url === "/admin/records" ? catalogue : page }));
     renderApp(<RecordTable name="bookings" />);
-    expect(await screen.findByText("HC1")).toBeInTheDocument();
+    expect(await screen.findByText("TMH1")).toBeInTheDocument();
     expect(screen.getByText("45 records")).toBeInTheDocument();
     await userEvent.click(screen.getByTitle("2").querySelector("a")!);
     await waitFor(() => expect(server.calls.at(-1)!.params).toMatchObject({ page: 1, size: 20 }));
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "HC9{Enter}");
-    await waitFor(() => expect(server.calls.at(-1)!.params).toMatchObject({ page: 0, q: "HC9" }));
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "TMH9{Enter}");
+    await waitFor(() => expect(server.calls.at(-1)!.params).toMatchObject({ page: 0, q: "TMH9" }));
   });
 
   it("warns when the server cut the export short", async () => {

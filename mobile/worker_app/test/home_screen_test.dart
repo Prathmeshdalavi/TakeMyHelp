@@ -131,7 +131,7 @@ void main() {
       ('earnings', 'Total earnings'),
       ('refer', 'Earn up to ₹5,000'),
       ('updates', 'Weekend bonus is on'),
-      ('profile', 'ID HC-543210'),
+      ('profile', 'ID TMH-543210'),
       ('home', 'Hi, Lakshmi'),
     ]) {
       await tester.tap(find.byKey(ValueKey('nav-$tab')));

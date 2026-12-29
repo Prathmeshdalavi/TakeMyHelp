@@ -1,7 +1,7 @@
 import { LegalPage } from '../../components/legal/LegalPage';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata('/privacy', 'Privacy Policy (draft)', 'Draft Takemyhelp Privacy Policy, pending legal review.');
+export const metadata = pageMetadata('/privacy', 'Privacy Policy (draft)', 'Draft TakeMyHelp Privacy Policy, pending legal review.');
 
 export default function PrivacyPage() {
   return (

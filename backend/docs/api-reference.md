@@ -211,7 +211,7 @@ Auth: public.
 
 Response `data`:
 ```json
-{"status":"UP","service":"hercare-backend"}
+{"status":"UP","service":"takemyhelp-backend"}
 ```
 
 ## Catalog and content
@@ -285,7 +285,7 @@ A rejected document shows as `missing` in `documents`, and `documentNotes` (adde
 
 Response `data`:
 ```json
-{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"HC-100002","phone":"9XXXXXXXXX","name":"","area":"","language":"English","skills":[],"online":false,"profileComplete":false,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
+{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"TMH-100002","phone":"9XXXXXXXXX","name":"","area":"","language":"English","skills":[],"online":false,"profileComplete":false,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
 ```
 
 ### PUT /experts/me/profile
@@ -299,7 +299,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"HC-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"English","skills":["dusting","mopping"],"online":false,"profileComplete":true,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
+{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"TMH-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"English","skills":["dusting","mopping"],"online":false,"profileComplete":true,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
 ```
 
 ### PUT /experts/me/language
@@ -313,7 +313,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"HC-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"Hindi","skills":["dusting","mopping"],"online":false,"profileComplete":true,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
+{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"TMH-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"Hindi","skills":["dusting","mopping"],"online":false,"profileComplete":true,"documents":{"aadhaar":"missing","pan":"missing","photo":"missing","police":"missing"},"verified":false,"coins":0,"level":"Seed"}
 ```
 
 ### POST /experts/me/documents/{type}
@@ -338,7 +338,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"HC-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"Hindi","skills":["dusting","mopping"],"online":true,"profileComplete":true,"documents":{"aadhaar":"verified","pan":"verified","photo":"verified","police":"verified"},"verified":true,"coins":0,"level":"Seed"}
+{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"TMH-100002","phone":"9XXXXXXXXX","name":"Sample Expert","area":"Koramangala","language":"Hindi","skills":["dusting","mopping"],"online":true,"profileComplete":true,"documents":{"aadhaar":"verified","pan":"verified","photo":"verified","police":"verified"},"verified":true,"coins":0,"level":"Seed"}
 ```
 
 ### PUT /experts/me/location
@@ -363,7 +363,7 @@ Auth: ADMIN. Query: status=inReview|verified|rejected.
 
 Response `data`:
 ```json
-[{"expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"HC-100002","name":"Sample Expert","type":"aadhaar","status":"inReview","updatedAt":"2026-12-02T16:55:55.428088Z"}]
+[{"expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"TMH-100002","name":"Sample Expert","type":"aadhaar","status":"inReview","updatedAt":"2026-12-02T16:55:55.428088Z"}]
 ```
 
 ### GET /admin/kyc/{expertId}/{type}/file
@@ -464,7 +464,7 @@ Auth: ADMIN. Query: status=processing|paid|failed.
 
 Response `data`:
 ```json
-[{"id":"e517a2d2-66b1-40f8-b296-cf676fbe9723","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"HC-100002","amount":100,"kind":"EARLY","status":"processing","date":"2026-12-02"}]
+[{"id":"e517a2d2-66b1-40f8-b296-cf676fbe9723","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"TMH-100002","amount":100,"kind":"EARLY","status":"processing","date":"2026-12-02"}]
 ```
 
 ### PUT /admin/payouts/{id}
@@ -503,7 +503,7 @@ Auth: ADMIN. Query: status=PENDING|APPROVED|REJECTED.
 
 Response `data`:
 ```json
-[{"id":"0470125c-5490-4d1e-a048-21cb8e67cc63","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"HC-100002","from":"2027-01-11","to":"2027-01-12","reason":"Family","status":"PENDING"}]
+[{"id":"0470125c-5490-4d1e-a048-21cb8e67cc63","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"TMH-100002","from":"2027-01-11","to":"2027-01-12","reason":"Family","status":"PENDING"}]
 ```
 
 ### PUT /admin/leaves/{id}
@@ -526,7 +526,7 @@ Auth: ADMIN.
 
 Response `data`:
 ```json
-[{"id":"395baf22-c420-4245-a57e-53c54d9bb053","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"HC-100002","name":"Sample Expert","phone":"+919XXXXXXXXX","kind":"SOS","reason":null,"bookingId":null,"latitude":12.93,"longitude":77.62,"createdAt":"2026-12-02T16:55:56.724907Z"}]
+[{"id":"395baf22-c420-4245-a57e-53c54d9bb053","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","code":"TMH-100002","name":"Sample Expert","phone":"+919XXXXXXXXX","kind":"SOS","reason":null,"bookingId":null,"latitude":12.93,"longitude":77.62,"createdAt":"2026-12-02T16:55:56.724907Z"}]
 ```
 
 ### POST /admin/safety-events/{id}/resolve
@@ -544,7 +544,7 @@ Auth: ADMIN.
 
 Response `data`:
 ```json
-[{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"HC-100002","name":"Sample Expert","area":"Koramangala","status":"ACTIVE","online":false,"createdAt":"2026-12-02T16:55:54.688922Z"}]
+[{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","expertId":"TMH-100002","name":"Sample Expert","area":"Koramangala","status":"ACTIVE","online":false,"createdAt":"2026-12-02T16:55:54.688922Z"}]
 ```
 
 ### GET /admin/bookings
@@ -553,7 +553,7 @@ Auth: ADMIN. Query: status (optional).
 
 Response `data`:
 ```json
-[{"id":"712869b5-2d60-4f08-bb45-ab95bfe7210c","code":"HC1004","kind":"INSTANT","status":"CONFIRMED","serviceTitle":"Cleaning","startAt":"2026-12-02T16:55:56.296384Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":null,"createdAt":"2026-12-02T16:55:56.294683Z"}]
+[{"id":"712869b5-2d60-4f08-bb45-ab95bfe7210c","code":"TMH1004","kind":"INSTANT","status":"CONFIRMED","serviceTitle":"Cleaning","startAt":"2026-12-02T16:55:56.296384Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":null,"createdAt":"2026-12-02T16:55:56.294683Z"}]
 ```
 
 ### GET /admin/bookings/{id}
@@ -562,7 +562,7 @@ Auth: ADMIN. Errors: NOT_FOUND.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","kind":"INSTANT","status":"COMPLETED","serviceTitle":"Cleaning","minutes":60,"extraMinutes":15,"startAt":"2026-12-02T16:55:55.856618Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","history":[{"status":"PENDING_PAYMENT","at":"2026-12-02T16:55:55.858519Z"}]}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","kind":"INSTANT","status":"COMPLETED","serviceTitle":"Cleaning","minutes":60,"extraMinutes":15,"startAt":"2026-12-02T16:55:55.856618Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":"523c0e59-4a32-4f80-98c2-b4fd16974fce","history":[{"status":"PENDING_PAYMENT","at":"2026-12-02T16:55:55.858519Z"}]}
 ```
 
 ### GET /admin/bookings/{id}/photos/before
@@ -588,7 +588,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"712869b5-2d60-4f08-bb45-ab95bfe7210c","code":"HC1004","kind":"INSTANT","status":"CANCELLED","serviceTitle":"Cleaning","minutes":60,"extraMinutes":0,"startAt":"2026-12-02T16:55:56.296384Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":null,"history":[{"status":"PENDING_PAYMENT","at":"2026-12-02T16:55:56.298232Z"}]}
+{"id":"712869b5-2d60-4f08-bb45-ab95bfe7210c","code":"TMH1004","kind":"INSTANT","status":"CANCELLED","serviceTitle":"Cleaning","minutes":60,"extraMinutes":0,"startAt":"2026-12-02T16:55:56.296384Z","total":168.25,"customerId":"4de169d0-12fd-4fd2-ac7b-799255c59170","expertId":null,"history":[{"status":"PENDING_PAYMENT","at":"2026-12-02T16:55:56.298232Z"}]}
 ```
 
 ### GET /admin/support/threads
@@ -700,7 +700,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"HC1002","status":"PENDING_PAYMENT","appStatus":"pendingPayment","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":null,"checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":true,"refund":0,"allowed":true},"cancelFee":null,"refundAmount":null}
+{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"TMH1002","status":"PENDING_PAYMENT","appStatus":"pendingPayment","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":null,"checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":true,"refund":0,"allowed":true},"cancelFee":null,"refundAmount":null}
 ```
 
 ### POST /bookings/{id}/pay
@@ -714,7 +714,7 @@ Request:
 
 Response `data`:
 ```json
-{"payment":{"id":"556fa1c8-73e3-43d4-a4b8-c53a7fc32171","purpose":"BOOKING","bookingId":"2f521448-9eb3-4588-b2ab-04945b8f676b","amount":157.75,"method":"WALLET","methodLabel":"Wallet","status":"SUCCEEDED","provider":"wallet","providerRef":null,"createdAt":"2026-12-02T16:55:55.807101Z"},"booking":{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"HC1002","status":"CONFIRMED","appStatus":"confirmed","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":"Wallet","checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":true,"refund":157.75,"allowed":true},"cancelFee":null,"refundAmount":null}}
+{"payment":{"id":"556fa1c8-73e3-43d4-a4b8-c53a7fc32171","purpose":"BOOKING","bookingId":"2f521448-9eb3-4588-b2ab-04945b8f676b","amount":157.75,"method":"WALLET","methodLabel":"Wallet","status":"SUCCEEDED","provider":"wallet","providerRef":null,"createdAt":"2026-12-02T16:55:55.807101Z"},"booking":{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"TMH1002","status":"CONFIRMED","appStatus":"confirmed","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":"Wallet","checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":true,"refund":157.75,"allowed":true},"cancelFee":null,"refundAmount":null}}
 ```
 
 ### POST /bookings/{id}/cancel
@@ -723,7 +723,7 @@ Auth: CUSTOMER. Errors: INVALID_STATE, NOT_FOUND.
 
 Response `data`:
 ```json
-{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"HC1002","status":"CANCELLED","appStatus":"cancelled","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":"Wallet","checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":0,"refundAmount":157.75}
+{"id":"2f521448-9eb3-4588-b2ab-04945b8f676b","code":"TMH1002","status":"CANCELLED","appStatus":"cancelled","draft":{"serviceTitle":"Cooking","start":"2026-12-04T01:30:00Z","minutes":60,"price":139,"originalPrice":260,"instant":false,"etaMinutes":null,"expertName":null},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":139,"original":260,"platformFee":10,"tax":8.75,"total":157.75,"savings":121},"paidWith":"Wallet","checkInOtp":"6735","checkOutOtp":"9661","createdAt":"2026-12-02T16:55:55.789901Z","expert":null,"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":0,"refundAmount":157.75}
 ```
 
 ### GET /bookings/{id}
@@ -732,7 +732,7 @@ Auth: CUSTOMER. Errors: NOT_FOUND.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","status":"ASSIGNED","appStatus":"confirmed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":null,"phone":"+91 9XXXXXXXXX"},"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":49,"free":false,"refund":119.25,"allowed":true},"cancelFee":null,"refundAmount":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","status":"ASSIGNED","appStatus":"confirmed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":null,"phone":"+91 9XXXXXXXXX"},"rating":null,"extraStar":false,"favourited":false,"extraMinutes":0,"extraPaid":0,"arrivedAt":null,"startedAt":null,"completedAt":null,"cancellation":{"fee":49,"free":false,"refund":119.25,"allowed":true},"cancelFee":null,"refundAmount":null}
 ```
 
 ### POST /bookings/{id}/extend
@@ -746,7 +746,7 @@ Request:
 
 Response `data`:
 ```json
-{"payment":{"id":"0cafa7c6-7eaf-4340-a7f9-9f46b82a51dc","purpose":"EXTENSION","bookingId":"6c465e03-0b1c-4843-8316-1d9e50868838","amount":49,"method":"WALLET","methodLabel":"Wallet","status":"SUCCEEDED","provider":"wallet","providerRef":null,"createdAt":"2026-12-02T16:55:56.059719Z"},"booking":{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","status":"IN_PROGRESS","appStatus":"inProgress","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":null,"phone":"+91 9XXXXXXXXX"},"rating":null,"extraStar":false,"favourited":false,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null,"cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}}
+{"payment":{"id":"0cafa7c6-7eaf-4340-a7f9-9f46b82a51dc","purpose":"EXTENSION","bookingId":"6c465e03-0b1c-4843-8316-1d9e50868838","amount":49,"method":"WALLET","methodLabel":"Wallet","status":"SUCCEEDED","provider":"wallet","providerRef":null,"createdAt":"2026-12-02T16:55:56.059719Z"},"booking":{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","status":"IN_PROGRESS","appStatus":"inProgress","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":null,"phone":"+91 9XXXXXXXXX"},"rating":null,"extraStar":false,"favourited":false,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null,"cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}}
 ```
 
 ### POST /bookings/{id}/rating
@@ -760,7 +760,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}
 ```
 
 ### PUT /bookings/{id}/favourite
@@ -774,7 +774,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}
 ```
 
 ### GET /bookings
@@ -783,7 +783,7 @@ Auth: CUSTOMER. Query: page (0), size (50, max 100).
 
 Response `data`:
 ```json
-[{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}]
+[{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","status":"COMPLETED","appStatus":"completed","draft":{"serviceTitle":"Cleaning","start":"2026-12-02T16:55:55.856618Z","minutes":60,"price":149,"originalPrice":299,"instant":true,"etaMinutes":10,"expertName":"Sample Expert"},"address":{"line1":"12 Lake View","label":"Home","line2":"Koramangala, Bengaluru"},"bill":{"service":149,"original":299,"platformFee":10,"tax":9.25,"total":168.25,"savings":150},"paidWith":"Wallet","checkInOtp":"7184","checkOutOtp":"6663","createdAt":"2026-12-02T16:55:55.855142Z","expert":{"id":"523c0e59-4a32-4f80-98c2-b4fd16974fce","name":"Sample Expert","rating":5,"phone":null},"rating":5,"extraStar":true,"favourited":true,"extraMinutes":15,"extraPaid":49,"arrivedAt":"2026-12-02T16:55:55.997692Z","startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z","cancellation":{"fee":0,"free":false,"refund":0,"allowed":false},"cancelFee":null,"refundAmount":null}]
 ```
 
 ### GET /customers/me/experts
@@ -881,7 +881,7 @@ Auth: CUSTOMER.
 
 Response `data`:
 ```json
-[{"id":"6070964b-c0af-49c0-8ff5-c2a4c46a37fd","bookingCode":"HC1002","serviceTitle":"Cooking","amount":157.75,"destination":"WALLET","status":"COMPLETED","createdAt":"2026-12-02T16:55:55.822105Z"}]
+[{"id":"6070964b-c0af-49c0-8ff5-c2a4c46a37fd","bookingCode":"TMH1002","serviceTitle":"Cooking","amount":157.75,"destination":"WALLET","status":"COMPLETED","createdAt":"2026-12-02T16:55:55.822105Z"}]
 ```
 
 ## Worker jobs
@@ -894,7 +894,7 @@ Poll while online (about every 5 s). No "data" field when nothing is waiting.
 
 Response `data`:
 ```json
-{"offerId":"c1e9c65f-3950-47d7-ae69-0d78cb5af7a9","expiresAt":"2026-12-02T16:56:25.906425Z","answerWithinSeconds":29,"job":{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"","address":null}}
+{"offerId":"c1e9c65f-3950-47d7-ae69-0d78cb5af7a9","expiresAt":"2026-12-02T16:56:25.906425Z","answerWithinSeconds":29,"job":{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"","address":null}}
 ```
 
 ### POST /experts/me/offers/{id}/accept
@@ -903,7 +903,7 @@ Auth: HELPER. Errors: INVALID_STATE (expired or taken), NOT_FOUND.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"onTheWay","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"onTheWay","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
 ```
 
 ### GET /experts/me/jobs/active
@@ -914,7 +914,7 @@ No "data" field when there is no live job.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"onTheWay","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"onTheWay","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
 ```
 
 ### POST /experts/me/jobs/{id}/arrive
@@ -923,7 +923,7 @@ Auth: HELPER. Errors: INVALID_STATE.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"arrived","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"arrived","doneTasks":[],"beforePhoto":false,"afterPhoto":false,"startedAt":null,"completedAt":null}
 ```
 
 ### POST /experts/me/jobs/{id}/photos/before
@@ -934,7 +934,7 @@ Request: `multipart/form-data`, part `file` (JPEG or PNG, at most 5 MB).
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"arrived","doneTasks":[],"beforePhoto":true,"afterPhoto":false,"startedAt":null,"completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"arrived","doneTasks":[],"beforePhoto":true,"afterPhoto":false,"startedAt":null,"completedAt":null}
 ```
 
 ### POST /experts/me/jobs/{id}/start
@@ -948,7 +948,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":[],"beforePhoto":true,"afterPhoto":false,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":60,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":[],"beforePhoto":true,"afterPhoto":false,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
 ```
 
 ### PUT /experts/me/jobs/{id}/tasks
@@ -962,7 +962,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":false,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":false,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
 ```
 
 ### POST /experts/me/jobs/{id}/photos/after
@@ -973,7 +973,7 @@ Request: `multipart/form-data`, part `file` (JPEG or PNG, at most 5 MB).
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":120,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":"12 Lake View, Koramangala, Bengaluru","latitude":12.9352,"longitude":77.6245,"stage":"working","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":null}
 ```
 
 ### POST /experts/me/jobs/{id}/complete
@@ -989,7 +989,7 @@ Request:
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}
 ```
 
 ### POST /experts/me/jobs/{id}/customer-rating
@@ -1012,7 +1012,7 @@ Auth: HELPER. Errors: NOT_FOUND.
 
 Response `data`:
 ```json
-{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}
+{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}
 ```
 
 ### GET /experts/me/jobs
@@ -1021,7 +1021,7 @@ Auth: HELPER.
 
 Response `data`:
 ```json
-[{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"HC1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}]
+[{"id":"6c465e03-0b1c-4843-8316-1d9e50868838","code":"TMH1003","service":"Cleaning","area":"Koramangala, Bengaluru","distanceKm":0.8,"etaMinutes":5,"startAt":"2026-12-02T16:55:55.856618Z","durationMinutes":75,"pay":150,"coins":3,"tasks":["mopping","dusting","surfaces"],"note":"","customer":"Sample Customer","address":null,"latitude":null,"longitude":null,"stage":"completed","doneTasks":["mopping","dusting","surfaces"],"beforePhoto":true,"afterPhoto":true,"startedAt":"2026-12-02T16:55:56.045020Z","completedAt":"2026-12-02T16:55:56.107456Z"}]
 ```
 
 ### GET /experts/me/today

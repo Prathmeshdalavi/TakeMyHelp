@@ -13,8 +13,8 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.helper_app</groupId>
-    <artifactId>helper-backend</artifactId>
+    <groupId>com.takemyhelp</groupId>
+    <artifactId>takemyhelp-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
     <name/>
