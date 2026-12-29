@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.test.context.TestPropertySource;
 
 import com.helper_backend.IntegrationTestSupport;
 
-/** Only numbers the office approved can sign up in the worker app. */
+/** With app.expert-whitelist.enforced=true, only numbers the office approved can sign up in the worker app. */
+@TestPropertySource(properties = "app.expert-whitelist.enforced=true")
 class WorkerWhitelistIntegrationTest extends IntegrationTestSupport {
 
 	@Test

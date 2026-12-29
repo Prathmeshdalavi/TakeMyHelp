@@ -50,6 +50,7 @@ class StaffAuthServiceTest {
 	void setUp() {
 		service = new StaffAuthService(users, mock(OtpService.class), tokens, mock(RateLimiter.class), db,
 				mock(Audit.class), mock(PlatformProperties.class), Clock.fixed(NOW, ZoneOffset.UTC), msg91);
+		service.setWhitelistEnforced(true);
 		when(tokens.issue(any(), any())).thenReturn(new TokenPair("access", "refresh", 900));
 		when(users.toResponse(any())).thenReturn(new UserResponse(UUID.randomUUID(), null, PHONE, null, NOW));
 	}

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +38,14 @@ public class StaffAuthService {
 	private final Clock clock;
 	private final Msg91TokenVerifier msg91;
 
+	/** Off for now: any number may sign up with an OTP. Set app.expert-whitelist.enforced=true to require the approved list again. */
+	@Value("${app.expert-whitelist.enforced:false}")
+	private boolean whitelistEnforced;
+
+	void setWhitelistEnforced(boolean enforced) {
+		this.whitelistEnforced = enforced;
+	}
+
 	public StaffAuthService(UserService users, OtpService otp, TokenService tokens, RateLimiter limiter, Db db,
 			Audit audit, PlatformProperties props, Clock clock, Msg91TokenVerifier msg91) {
 		this.users = users;
@@ -62,7 +71,7 @@ public class StaffAuthService {
 
 	/** An expert row already exists, or the office put the number on the list. */
 	private boolean mayRegister(String e164) {
-		return db.count("SELECT count(*) FROM experts e JOIN users u ON u.id = e.user_id WHERE u.phone_e164 = ?", e164) > 0
+		return !whitelistEnforced || db.count("SELECT count(*) FROM experts e JOIN users u ON u.id = e.user_id WHERE u.phone_e164 = ?", e164) > 0
 				|| db.count("SELECT count(*) FROM expert_whitelist WHERE phone_e164 = ?", e164) > 0;
 	}
 
