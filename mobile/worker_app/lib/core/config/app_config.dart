@@ -16,4 +16,13 @@ abstract final class AppConfig {
     'APP_VERSION',
     defaultValue: '0.1.0',
   );
+
+  /// MSG91 OTP widget. Both values are meant for the app (MSG91 designs them
+  /// to be public). The MSG91 Auth Key is NOT one of them: it lives only on
+  /// the backend. Leave both empty to keep the older OTP.
+  static const msg91WidgetId = String.fromEnvironment('MSG91_WIDGET_ID');
+  static const msg91WidgetToken = String.fromEnvironment('MSG91_WIDGET_TOKEN');
+
+  static bool get msg91Enabled =>
+      msg91WidgetId.isNotEmpty && msg91WidgetToken.isNotEmpty;
 }

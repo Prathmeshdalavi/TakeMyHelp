@@ -85,7 +85,8 @@ class AdminSecurityMatrixTest extends IntegrationTestSupport {
 				"GET safety-events/{id}/emergency-contacts", "POST safety-events/{id}/acknowledge",
 				"POST safety-events/{id}/escalate");
 		allow("OPERATIONS SUPPORT AUDITOR", "GET users/{id}");
-		allow("OPERATIONS VERIFICATION FINANCE AUDITOR", "GET experts", "GET experts/{id}");
+		allow("OPERATIONS VERIFICATION FINANCE AUDITOR", "GET experts", "GET experts/{id}", "GET expert-whitelist");
+		allow("OPERATIONS VERIFICATION FINANCE", "POST expert-whitelist", "DELETE expert-whitelist/{phone}");
 		allow("OPERATIONS VERIFICATION FINANCE", "PUT experts/{id}/status", "PUT experts/{id}/insurance",
 				"PUT experts/{id}/zones");
 		allow("VERIFICATION", "GET kyc", "GET kyc/{expertId}/{type}/file", "PUT kyc/{expertId}/{type}",

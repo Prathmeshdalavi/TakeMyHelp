@@ -175,6 +175,10 @@ public abstract class IntegrationTestSupport {
 	}
 
 	private Login signIn(String path, String phone, String extra) {
+		if (path.contains("/worker/")) {
+			// Only numbers the office approved can sign up as workers.
+			jdbc.update("insert into expert_whitelist (phone_e164) values (?) on conflict do nothing", "+91" + phone);
+		}
 		String code = requestOtp(phone);
 		Reply r = post(path, null, "{\"phone\":\"" + phone + "\",\"otp\":\"" + code + "\"" + extra + "}").ok();
 		return new Login(phone, UUID.fromString(r.at("$.data.user.id")), r.at("$.data.accessToken"),

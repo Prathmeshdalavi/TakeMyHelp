@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
 import '../../../app/router/routes.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/backend.dart';
 import '../../../shared/widgets/code_field.dart';
@@ -13,10 +14,14 @@ import '../../../shared/widgets/guard.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../onboarding/data/kyc_store.dart';
 import '../data/auth_repository.dart';
+import '../data/msg91_widget.dart';
 import '../data/session.dart';
 import '../domain/auth_args.dart';
 
 const _resendSeconds = 20;
+
+/// MSG91's widget sends six digits; the older backend OTP has four.
+final _otpLength = AppConfig.msg91Enabled ? 6 : 4;
 
 class OtpScreen extends ConsumerStatefulWidget {
   const OtpScreen({super.key, required this.args});
@@ -33,6 +38,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   int _remaining = _resendSeconds;
   bool _verifying = false;
   bool _wrong = false;
+  late final String? _reqId = widget.args.reqId;
 
   @override
   void initState() {
@@ -53,12 +59,16 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   void _onChanged() {
     if (_code.text.isNotEmpty && _wrong) setState(() => _wrong = false);
-    if (_code.text.length == 4) _verify();
+    if (_code.text.length == _otpLength) _verify();
   }
 
   Future<void> _verify() async {
     if (_verifying) return;
     setState(() => _verifying = true);
+    if (AppConfig.msg91Enabled && ref.read(backendProvider) != null) {
+      await _verifyWithWidget();
+      return;
+    }
     if (ref.read(backendProvider) != null) {
       await _verifyOnServer();
       return;
@@ -84,6 +94,39 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       context.go(Routes.home);
     } else {
       ref.read(sessionProvider.notifier).signIn(phone: phone);
+      context.go(Routes.language, extra: true);
+    }
+  }
+
+  /// MSG91 checks the code in the app, then the server confirms it with MSG91
+  /// and that the office approved the number.
+  Future<void> _verifyWithWidget() async {
+    FocusScope.of(context).unfocus();
+    final session = ref.read(sessionProvider.notifier);
+    try {
+      final reqId = _reqId;
+      if (reqId == null) {
+        throw const AppException('OTP_EXPIRED', 'Please request a new OTP.');
+      }
+      final token = await ref
+          .read(msg91WidgetProvider)
+          .verify(reqId, _code.text);
+      await session.verifyWidget(widget.args.phone, token);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      final wrong = e.code == 'OTP_INVALID';
+      _code.clear();
+      setState(() {
+        _verifying = false;
+        _wrong = wrong;
+      });
+      if (!wrong) toast(context, e.message);
+      return;
+    }
+    if (!mounted) return;
+    if (ref.read(sessionProvider).profileComplete) {
+      context.go(Routes.home);
+    } else {
       context.go(Routes.language, extra: true);
     }
   }
@@ -139,7 +182,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           style: const TextStyle(color: AppColors.textMuted),
         ),
         const SizedBox(height: 28),
-        CodeField(controller: _code, label: 'One time password', error: _wrong),
+        CodeField(
+          controller: _code,
+          label: 'One time password',
+          length: _otpLength,
+          error: _wrong,
+        ),
         const SizedBox(height: 22),
         Center(
           child: _verifying
@@ -165,12 +213,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   onPressed: () {
                     _code.clear();
                     setState(_startTimer);
-                    guard(
-                      context,
-                      () => ref
-                          .read(authRepositoryProvider)
-                          .sendOtp(widget.args.phone),
-                    );
+                    guard(context, () {
+                      final repo = ref.read(authRepositoryProvider);
+                      final reqId = _reqId;
+                      return AppConfig.msg91Enabled && reqId != null
+                          ? repo.resendWidgetOtp(reqId)
+                          : repo.sendOtp(widget.args.phone);
+                    });
                   },
                   child: const Text('Resend OTP'),
                 ),

@@ -12,6 +12,7 @@ const Dashboard = page(() => import("@/features/dashboard/DashboardPage"), "Dash
 const Customers = page(() => import("@/features/customers/CustomersPage"), "CustomersPage");
 const Customer = page(() => import("@/features/customers/CustomerPage"), "CustomerPage");
 const Workers = page(() => import("@/features/helpers/WorkersPage"), "WorkersPage");
+const ApprovedNumbers = page(() => import("@/features/helpers/ApprovedNumbersPage"), "ApprovedNumbersPage");
 const Worker = page(() => import("@/features/helpers/WorkerPage"), "WorkerPage");
 const Verification = page(() => import("@/features/verification/VerificationPage"), "VerificationPage");
 const Bookings = page(() => import("@/features/bookings/BookingsPage"), "BookingsPage");
@@ -71,6 +72,7 @@ export const createRouter = () =>
         route("customers", "users:read", <Customers />),
         route("customers/:id", "users:read", <Customer />),
         route("workers", "experts:read", <Workers />),
+        route("workers/approved-numbers", "experts:read", <ApprovedNumbers />),
         route("workers/:id", "experts:read", <Worker />),
         route("verification", "verification:read", <Verification />),
         route("bookings", "bookings:read", <Bookings />),
