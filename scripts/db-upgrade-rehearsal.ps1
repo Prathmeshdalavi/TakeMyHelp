@@ -9,9 +9,9 @@ param(
   [string]$HostName = "127.0.0.1",
   [int]$Port = 5432,
   [string]$User = "postgres",
-  [string]$Source = "helper_app",
-  [string]$Copy = "helper_app_rehearsal",
-  [string]$Jar = "backend/target/helper-backend-0.0.1-SNAPSHOT.jar",
+  [string]$Source = "takemyhelp",
+  [string]$Copy = "takemyhelp_rehearsal",
+  [string]$Jar = "backend/target/takemyhelp-backend-0.0.1-SNAPSHOT.jar",
   [string]$PgBin = "C:\Program Files\PostgreSQL\18\bin",
   [int]$HttpPort = 8099,
   [string]$WorkDir = "backups\rehearsal"
@@ -63,7 +63,7 @@ $process = Start-Process java -ArgumentList @("-Xmx384m", "-XX:-UsePerfData", "-
 $started = $false
 for ($i = 0; $i -lt 90 -and -not $process.HasExited; $i++) {
   Start-Sleep -Seconds 2
-  if ((Test-Path $log) -and (Select-String -Path $log -Pattern "Started HelperBackendApplication" -Quiet)) { $started = $true; break }
+  if ((Test-Path $log) -and (Select-String -Path $log -Pattern "Started TakeMyHelpBackendApplication" -Quiet)) { $started = $true; break }
 }
 if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
 if (-not $started) { throw "The backend did not start on the copy. See $log" }

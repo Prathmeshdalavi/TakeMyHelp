@@ -8,6 +8,7 @@ const MENU: Record<string, [string, string, string[]]> = {
   Dashboard: ["/", "Dashboard", ["OPERATIONS", "FINANCE", "VERIFICATION", "SUPPORT", "MARKETING", "AUDITOR"]],
   Customers: ["/customers", "Customers", ["OPERATIONS", "SUPPORT", "AUDITOR"]],
   Workers: ["/workers", "Workers", ["OPERATIONS", "VERIFICATION", "FINANCE", "AUDITOR"]],
+  "Approved numbers": ["/workers/approved-numbers", "Approved worker numbers", ["OPERATIONS", "VERIFICATION", "FINANCE", "AUDITOR"]],
   Verification: ["/verification", "Verification", ["VERIFICATION"]],
   Bookings: ["/bookings", "Bookings", ["OPERATIONS", "SUPPORT", "FINANCE", "AUDITOR"]],
   "Leave and shifts": ["/operations", "Leave and shifts", ["OPERATIONS", "AUDITOR"]],

@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
 import '../../../app/router/routes.dart';
-import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../shared/widgets/guard.dart';
 import '../data/auth_repository.dart';
+import '../data/msg91_widget.dart';
 import '../domain/auth_args.dart';
 import 'brand.dart';
 import 'login_hero.dart';
@@ -47,7 +47,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String? reqId;
     final sent = await guard(context, () async {
       final repo = ref.read(authRepositoryProvider);
-      if (!AppConfig.msg91Enabled) {
+      if (!ref.read(msg91InUseProvider)) {
         await repo.sendOtp(phone);
         return;
       }

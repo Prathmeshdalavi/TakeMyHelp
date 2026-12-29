@@ -12,7 +12,7 @@ export function Hero() {
             Home help for <span className="text-gradient">busy households</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-charcoal/75">
-            Takemyhelp is an upcoming maid booking and home services platform for home cleaning, cooking and everyday
+            TakeMyHelp is an upcoming maid booking and home services platform for home cleaning, cooking and everyday
             home help. Planned launch areas: {AREAS_TEXT}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

@@ -1,4 +1,4 @@
-# Takemyhelp website
+# TakeMyHelp website
 
 Next.js, TypeScript, Tailwind. Node 22.12 or newer. See [LAUNCH-BLOCKERS.md](LAUNCH-BLOCKERS.md).
 

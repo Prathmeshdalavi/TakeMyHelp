@@ -10,7 +10,7 @@ const figtree = localFont({ src: '../fonts/Figtree.ttf', variable: '--font-figtr
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Takemyhelp', template: '%s | Takemyhelp' },
+  title: { default: 'TakeMyHelp', template: '%s | TakeMyHelp' },
   // No icon until a logo is approved; this stops the browser asking for a missing favicon.ico.
   icons: { icon: 'data:,' },
   // Not launched yet: keep it out of search results (see LAUNCH-BLOCKERS.md).

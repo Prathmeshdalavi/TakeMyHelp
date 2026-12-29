@@ -120,6 +120,7 @@ class SessionNotifier extends Notifier<Session> {
         'email': args.email!.trim(),
     }) as Map<String, dynamic>;
     await backend.saveTokens(data);
+    await backend.saveProfile(jsonEncode(data['user']));
     state = Session.fromJson(data['user'] as Map<String, dynamic>);
     return state.name;
   }

@@ -28,7 +28,7 @@ test("take screenshots", async ({ browser }) => {
   for (const [name, list, link] of [
     ["customer-profile", "/customers", "Asha Rao"],
     ["worker-profile", "/workers", "Meena Devi"],
-    ["booking-detail", "/bookings", "HC1001"],
+    ["booking-detail", "/bookings", "TMH1001"],
   ]) {
     await open(page, list);
     await page.getByRole("link", { name: link }).click();

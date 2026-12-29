@@ -13,6 +13,7 @@ import '../data/availability.dart';
 import '../data/demo_instant.dart';
 import '../domain/booking.dart';
 import 'instant_map.dart';
+import 'nearby_now.dart';
 
 const _selectedFill = Color(0xFFFEF3EE);
 const _ease = Curves.easeOutCubic;
@@ -164,6 +165,7 @@ class _InstantBodyState extends ConsumerState<_InstantBody> {
                         selected: _helper,
                         onPick: _pickHelper,
                       ),
+                      const NearbyNow(),
                       const SizedBox(height: 22),
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),

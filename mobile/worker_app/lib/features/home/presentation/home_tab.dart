@@ -13,8 +13,10 @@ import '../../../shared/widgets/guard.dart';
 import '../../../shared/widgets/motion.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../auth/data/session.dart';
+import '../../jobs/data/location_sharing.dart';
 import '../../jobs/data/work_store.dart';
 import '../../jobs/domain/job.dart';
+import '../../jobs/presentation/location_disclosure.dart';
 import '../../rewards/data/rewards_store.dart';
 import '../../shifts/data/shift_store.dart';
 import '../../updates/data/demo_updates.dart';
@@ -26,9 +28,15 @@ import 'home_tab_provider.dart';
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
 
-  void _toggle(BuildContext context, WidgetRef ref, bool online) {
+  Future<void> _toggle(BuildContext context, WidgetRef ref, bool online) async {
     HapticFeedback.mediumImpact();
-    guard(context, () => ref.read(workProvider.notifier).setOnline(online));
+    // Going online shares the location, so that is explained first.
+    if (online && !await agreeToLocation(context, ref)) return;
+    if (!context.mounted) return;
+    await guard(
+      context,
+      () => ref.read(workProvider.notifier).setOnline(online),
+    );
   }
 
   @override
@@ -180,9 +188,31 @@ class HomeTab extends ConsumerWidget {
             index: 0,
             child: _StatusCard(
               work: work,
+              locationStalled: ref.watch(
+                locationSharingProvider.select((s) => s.stalled),
+              ),
               onChanged: (v) => _toggle(context, ref, v),
             ),
           ),
+          if (ref.watch(locationSharingProvider.select((s) => s.on)))
+            const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.my_location_rounded,
+                    size: 16,
+                    color: AppColors.textMuted,
+                  ),
+                  SizedBox(width: 6),
+                  Text(
+                    'Location sharing is on',
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
           if (work.active != null) ...[
             const SizedBox(height: 14),
             _ActiveJobCard(job: work.active!, stage: work.stage),
@@ -265,18 +295,26 @@ class HomeTab extends ConsumerWidget {
 
 /// Map, pulse and the online switch.
 class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.work, required this.onChanged});
+  const _StatusCard({
+    required this.work,
+    required this.locationStalled,
+    required this.onChanged,
+  });
 
   final WorkState work;
+  final bool locationStalled;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final online = work.online;
+    final waiting = online && work.active == null && locationStalled;
     final title = !online
         ? 'You are offline'
         : work.active != null
         ? 'You are on a job'
+        : waiting
+        ? 'Not getting job requests'
         : 'Looking for jobs nearby';
     return Container(
       decoration: BoxDecoration(
@@ -339,9 +377,13 @@ class _StatusCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  online
-                      ? 'Keep the app open and your phone charged'
-                      : 'Go online to start getting requests',
+                  !online
+                      ? 'Go online to start getting requests'
+                      : waiting
+                      ? 'Waiting for your location'
+                      : 'Your location is shared while you are online, '
+                            'if your phone allows it',
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textMuted,

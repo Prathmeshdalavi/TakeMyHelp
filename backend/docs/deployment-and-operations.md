@@ -16,13 +16,19 @@ Nothing has been deployed. This is the procedure once the items under "Before re
 
 ## Production configuration (`SPRING_PROFILES_ACTIVE=prod`)
 
-Required, no defaults: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OTP_PEPPER`,
+Required, no defaults: `DB_URL`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OTP_PEPPER`,
 `DATA_ENCRYPTION_KEY`, `STORAGE_DIR`, `CORS_ALLOWED_ORIGINS`. Full list: `shared/env/variables.md`.
 
 - Generate each secret separately: `openssl rand -base64 48`. Keep them in a secret manager.
 - There is no default profile. Production and staging refuse to start with example or development secrets,
   simulated providers, phone admin sign-in or Swagger, and name every problem found.
 - Secrets must differ from each other.
+- `DB_NAME` must be the database in `DB_URL`; the server's answer is checked against it too. An empty database
+  is refused unless `DB_ALLOW_INITIALIZE=true`: set it for the first start of a new installation, then remove it.
+- Installations created when the default database was `helper_app` keep that name: set `DB_NAME=helper_app` and
+  point `DB_URL` at it. No data has to move.
+- OTP sign-in needs `MSG91_AUTH_KEY` (both apps built with the widget settings) or an SMS relay
+  (`SMS_PROVIDER=http` with `SMS_HTTP_URL`). With neither, production and staging refuse to start.
 - Terminate TLS at a reverse proxy that sets `X-Forwarded-For` and `X-Forwarded-Proto`, and do not expose the
   application port directly (the rate limits use the client address).
 - Database user: owner of its own database, not a superuser. Require TLS (`?sslmode=verify-full`).
@@ -49,8 +55,8 @@ cannot approve money or sensitive changes during that time).
 ## Build and run
 
 ```bash
-docker build -t hercare-backend:<version> backend
-docker run -d --env-file /secure/hercare.env -v hercare-uploads:/app/storage -p 127.0.0.1:8080:8080 hercare-backend:<version>
+docker build -t takemyhelp-backend:<version> backend
+docker run -d --env-file /secure/takemyhelp.env -v takemyhelp-uploads:/app/storage -p 127.0.0.1:8080:8080 takemyhelp-backend:<version>
 ```
 
 The Docker image has not been built or run on the development machine (no Docker daemon there). CI builds it and runs it with the production profile against a new database (`scripts/ci/container-check.sh`).
@@ -88,9 +94,9 @@ and Windows 10 or later.
 
 ```powershell
 $env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
-.\scripts\db-backup.ps1 -HostName <host> -User <user> -Database helper_app -StorageDir <dir>
+.\scripts\db-backup.ps1 -HostName <host> -User <user> -Database takemyhelp -StorageDir <dir>
 .\scripts\db-backup-verify.ps1 -BackupDir backups\<stamp>
-.\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase helper_app_restored -StorageDir <new empty folder>
+.\scripts\db-restore.ps1 -BackupDir backups\<stamp> -NewDatabase takemyhelp_restored -StorageDir <new empty folder>
 ```
 
 - **Verify:** `db-backup-verify.ps1` checks the checksums, the passphrase and the integrity, and reads the dump
@@ -99,7 +105,7 @@ $env:PGPASSWORD="<password>"; $env:BACKUP_PASSPHRASE="<passphrase>"
 - **Switching over:** change `DB_URL` and `STORAGE_DIR`, and set the `DATA_ENCRYPTION_KEY` the data was sealed with.
 - **Wrong key:** the backend refuses to start when its keys do not match the stored data. The error names the
   table and key id.
-- **Without the scripts:** `gpg --decrypt helper_app.dump.gpg > helper_app.dump` opens a backup on any machine.
+- **Without the scripts:** `gpg --decrypt takemyhelp.dump.gpg > takemyhelp.dump` opens a backup on any machine.
 - **Older unencrypted backups:** `db-restore.ps1 -DumpFile <file>.dump` still restores them.
 
 Schedule daily dumps plus continuous WAL archiving (or a managed database with point-in-time recovery),

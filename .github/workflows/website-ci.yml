@@ -1,0 +1,31 @@
+name: website
+on:
+  pull_request:
+    paths: ["website/**", ".github/workflows/website-ci.yml"]
+  push:
+    branches: [main, "integration/**", "security/**"]
+    paths: ["website/**", ".github/workflows/website-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: website types, tests, audit, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      # High and critical only: the deployment tooling has moderate advisories whose only fix is a downgrade.
+      - name: Check dependencies for known vulnerabilities
+        run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

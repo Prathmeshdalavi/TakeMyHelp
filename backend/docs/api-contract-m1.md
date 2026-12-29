@@ -70,7 +70,7 @@ digits. Email: optional, `x@y.z` shape. For an existing account they are ignored
 Create a dedicated empty database (its URL must contain `test`), then:
 
 ```bash
-export TEST_DB_URL=jdbc:postgresql://localhost:5432/helper_app_test
+export TEST_DB_URL=jdbc:postgresql://localhost:5432/takemyhelp_test
 export TEST_DB_USER=...   TEST_DB_PASSWORD=...
 ./mvnw test -Dtest=AuthFlowIntegrationTest
 ```

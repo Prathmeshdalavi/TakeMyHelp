@@ -3,6 +3,7 @@ import 'package:sendotp_flutter_sdk/sendotp_flutter_sdk.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/network/backend.dart';
 
 /// Sends and checks the SMS code with MSG91's OTP widget. The app never sees
 /// the code's secret; a correct code gives an access token that the backend
@@ -69,3 +70,12 @@ class Msg91Widget {
 }
 
 final msg91WidgetProvider = Provider<Msg91Widget>((ref) => Msg91Widget());
+
+/// Whether this build was given the widget's settings.
+final msg91EnabledProvider = Provider<bool>((ref) => AppConfig.msg91Enabled);
+
+/// The widget is used only with a server, which has to confirm its token.
+final msg91InUseProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(msg91EnabledProvider) && ref.watch(backendProvider) != null,
+);

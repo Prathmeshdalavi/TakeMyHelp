@@ -54,7 +54,7 @@ export const SERVICES: readonly Service[] = [
 ];
 
 export const CUSTOMER_STEPS = [
-  'Open the Takemyhelp app',
+  'Open the TakeMyHelp app',
   'Select a service',
   'Choose duration and schedule',
   'Find an available professional',

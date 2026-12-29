@@ -59,6 +59,8 @@ export async function worker(name, approver) {
     await call("PUT", `/admin/kyc/${person.id}/${doc}`, approver, { status: "verified" });
   }
   await call("PUT", "/experts/me/availability", person.token, { online: true });
+  // As the worker app does: work is offered only to someone whose position is current.
+  await call("PUT", "/experts/me/location", person.token, { latitude: 19.033, longitude: 73.0297 });
   return person;
 }
 

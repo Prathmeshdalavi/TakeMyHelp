@@ -31,6 +31,7 @@ class AddressLocation extends StatelessWidget {
     required this.dropped,
     required this.onUse,
     required this.onRemove,
+    this.onPickOnMap,
   });
 
   final GeoPoint? pin;
@@ -41,6 +42,9 @@ class AddressLocation extends StatelessWidget {
   final bool dropped;
   final VoidCallback onUse;
   final VoidCallback onRemove;
+
+  /// Null when there is no map to offer.
+  final VoidCallback? onPickOnMap;
 
   static const _note = TextStyle(
     fontSize: 12.5,
@@ -77,6 +81,12 @@ class AddressLocation extends StatelessWidget {
             ],
           ],
         ),
+        if (onPickOnMap != null)
+          TextButton.icon(
+            onPressed: locating ? null : onPickOnMap,
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: Text(at == null ? 'Pick on map' : 'Adjust on map'),
+          ),
         if (error != null)
           Text(error!, style: _note.copyWith(color: const Color(0xFFB3261E)))
         else if (at != null)
@@ -85,8 +95,12 @@ class AddressLocation extends StatelessWidget {
           Text(
             dropped
                 ? 'The area changed. Add the location again from that place.'
-                : 'Use it only when you are at this address. It decides '
-                      'whether we can come and the local price.',
+                : onPickOnMap == null
+                ? 'Use it only when you are at this address. It decides '
+                      'whether we can come and the local price.'
+                : 'Use your location only when you are at this address, or '
+                      'pick the address on the map. It decides whether we can '
+                      'come and the local price.',
             style: _note,
           ),
       ],

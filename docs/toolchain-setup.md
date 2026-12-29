@@ -40,14 +40,14 @@ Install the EDB installer for version 17 from postgresql.org. In the installer c
 (5432 is your current server) and a new data directory. At the end, run Stack Builder and add
 **PostGIS** for version 17. Then, as that server's `postgres` user:
 ```powershell
-& 'C:\Program Files\PostgreSQL\17\bin\createdb.exe' -p 5435 -U postgres helper_test
+& 'C:\Program Files\PostgreSQL\17\bin\createdb.exe' -p 5435 -U postgres takemyhelp_test
 ```
 ```powershell
-& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -p 5435 -U postgres -d helper_test -c "CREATE EXTENSION postgis"
+& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -p 5435 -U postgres -d takemyhelp_test -c "CREATE EXTENSION postgis"
 ```
 Run the tests against it:
 ```powershell
-$env:TEST_DB_URL = 'jdbc:postgresql://127.0.0.1:5435/helper_test'
+$env:TEST_DB_URL = 'jdbc:postgresql://127.0.0.1:5435/takemyhelp_test'
 ```
 Also set `TEST_DB_USER`, `TEST_DB_PASSWORD` and `DB_URL` (same URL), then run `scripts/run-backend.ps1 -Test`.
 
@@ -66,16 +66,16 @@ docker compose up --build
 To check Java 21 with PostgreSQL 17 and PostGIS in containers, apart from your normal volume (set the five
 values only in this terminal):
 ```powershell
-$env:POSTGRES_IMAGE='postgis/postgis:17-3.5'; $env:JAVA_VERSION='21'; $env:SPRING_PROFILES_ACTIVE='dev'; $env:DB_PORT='5436'; $env:DB_NAME='helper_verify'
+$env:POSTGRES_IMAGE='postgis/postgis:17-3.5'; $env:JAVA_VERSION='21'; $env:SPRING_PROFILES_ACTIVE='dev'; $env:DB_PORT='5436'; $env:DB_NAME='takemyhelp_verify'
 ```
 ```powershell
-docker compose -p hercare-verify --profile app up -d --build
+docker compose -p takemyhelp-verify --profile app up -d --build
 ```
 ```powershell
 Invoke-RestMethod http://localhost:8080/actuator/health/readiness
 ```
 ```powershell
-docker compose -p hercare-verify down
+docker compose -p takemyhelp-verify down
 ```
 The first run downloads images (several hundred MB). CI (`backend-ci.yml`) is set to test three
 combinations (Java 17 with PostgreSQL 16, Java 21 with 17, Java 21 with PostGIS 17) once the branch is pushed.

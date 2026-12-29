@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/network/backend.dart';
 import 'msg91_widget.dart';
 
@@ -54,6 +53,6 @@ class AuthRepository {
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(
     ref.watch(backendProvider),
-    AppConfig.msg91Enabled ? ref.watch(msg91WidgetProvider) : null,
+    ref.watch(msg91EnabledProvider) ? ref.watch(msg91WidgetProvider) : null,
   ),
 );

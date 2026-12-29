@@ -12,8 +12,8 @@
 param(
   [string]$HostName = "localhost",
   [int]$Port = 5432,
-  [string]$Database = "helper_app",
-  [string]$User = "hercare",
+  [string]$Database = "takemyhelp",
+  [string]$User = "takemyhelp",
   [string]$StorageDir = "backend/var/storage",
   [string]$OutDir = "backups",
   [string]$PgBin = "",

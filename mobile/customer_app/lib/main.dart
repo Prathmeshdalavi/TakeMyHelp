@@ -9,6 +9,11 @@ import 'core/storage/token_storage.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  final unsafe = AppConfig.transportProblem(
+    AppConfig.env,
+    AppConfig.apiBaseUrl,
+  );
+  if (unsafe != null) throw StateError(unsafe);
   runApp(
     ProviderScope(
       overrides: [

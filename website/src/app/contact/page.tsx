@@ -2,7 +2,7 @@ import { ContactForm } from '../../components/ContactForm';
 import { contactMode } from '../../lib/contact/mode';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata('/contact', 'Contact', 'Customer and partner registration enquiries for Takemyhelp.');
+export const metadata = pageMetadata('/contact', 'Contact', 'Customer and partner registration enquiries for TakeMyHelp.');
 
 // The mode is read on every request, never baked into the build.
 export const dynamic = 'force-dynamic';

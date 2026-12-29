@@ -5,12 +5,15 @@ import 'package:customer_app/app/app_theme.dart';
 import 'package:customer_app/core/errors/app_exception.dart';
 import 'package:customer_app/core/location/location_service.dart';
 import 'package:customer_app/core/network/backend.dart';
+import 'package:customer_app/features/account/presentation/map_picker.dart';
 import 'package:customer_app/features/account/presentation/saved_addresses_sheet.dart';
 import 'package:customer_app/features/booking/domain/booking.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:takemyhelp_maps/takemyhelp_maps.dart'
+    show MapSurfaceConfig, LatLng;
 
 import 'live_support.dart';
 import 'test_app.dart';
@@ -61,6 +64,7 @@ Future<void> _openForm(
   _Server server, {
   Address? existing,
   Future<GeoPoint> Function()? locate,
+  _Map? map,
 }) async {
   await tester.runAsync(loadAppFont);
   tester.view.physicalSize = const Size(1170, 2532);
@@ -75,6 +79,10 @@ Future<void> _openForm(
         currentLocationProvider.overrideWithValue(
           locate ?? () async => (latitude: 19.03, longitude: 73.09),
         ),
+        if (map != null) ...[
+          mapsEnabledProvider.overrideWithValue(true),
+          mapSurfaceProvider.overrideWithValue(map.build),
+        ],
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -91,6 +99,16 @@ Future<void> _openForm(
   );
   await tester.tap(find.text('open'));
   await pumpFor(tester, 600);
+}
+
+/// Stands in for the native map: records what it was given.
+class _Map {
+  MapSurfaceConfig? config;
+
+  Widget build(BuildContext context, MapSurfaceConfig next) {
+    config = next;
+    return const SizedBox.expand();
+  }
 }
 
 Future<void> _tap(WidgetTester tester, String text) async {
@@ -158,6 +176,63 @@ void main() {
     final body = server.sent['PUT /users/me/addresses/a1']! as Map;
     expect(body['latitude'], 12.93);
     expect(body['longitude'], 77.62);
+  });
+
+  testWidgets('with Maps off the form offers no map', (tester) async {
+    await _openForm(tester, _Server());
+    expect(find.text('Pick on map'), findsNothing);
+    expect(find.text('Use my current location'), findsOneWidget);
+  });
+
+  testWidgets('a place picked on the map is saved with the address', (
+    tester,
+  ) async {
+    final server = _Server();
+    final map = _Map();
+    await _openForm(tester, server, map: map);
+    await tester.enterText(find.byType(TextField).first, '12 Lake View');
+    await tester.enterText(find.byType(TextField).last, 'Kamothe, Panvel');
+    await _tap(tester, 'Pick on map');
+    map.config!.onTap!(const LatLng(19.01, 73.11));
+    await pumpFor(tester, 300);
+    await _tap(tester, 'Use this location');
+
+    expect(find.text('Location added'), findsOneWidget);
+    await _tap(tester, 'Save address');
+    final body = server.sent['POST /users/me/addresses']! as Map;
+    expect(body['latitude'], 19.01);
+    expect(body['longitude'], 73.11);
+  });
+
+  testWidgets('the map starts at the saved place, and going back keeps it', (
+    tester,
+  ) async {
+    final server = _Server();
+    final map = _Map();
+    await _openForm(tester, server, existing: _pinned, map: map);
+    await _tap(tester, 'Adjust on map');
+    expect(map.config!.initialCenter, const LatLng(12.93, 77.62));
+    map.config!.onTap!(const LatLng(12.99, 77.70));
+    await pumpFor(tester, 300);
+    await tester.pageBack();
+    await pumpFor(tester, 600);
+    await _tap(tester, 'Update');
+
+    final body = server.sent['PUT /users/me/addresses/a1']! as Map;
+    expect(body['latitude'], 12.93);
+    expect(body['longitude'], 77.62);
+  });
+
+  testWidgets('a dropped place is not selected on the map, only looked at', (
+    tester,
+  ) async {
+    final map = _Map();
+    await _openForm(tester, _Server(), existing: _pinned, map: map);
+    await tester.enterText(find.byType(TextField).last, 'Mysuru');
+    await pumpFor(tester, 300);
+    await _tap(tester, 'Pick on map');
+    expect(map.config!.initialCenter, const LatLng(12.93, 77.62));
+    expect(map.config!.markers, isEmpty);
   });
 
   testWidgets('another area drops the saved location', (tester) async {

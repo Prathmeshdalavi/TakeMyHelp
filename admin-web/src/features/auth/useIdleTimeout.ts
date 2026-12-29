@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 export const IDLE_LIMIT_MS = 15 * 60 * 1000;
-const KEY = "hercare.admin.lastActivity";
+const KEY = "takemyhelp.admin.lastActivity";
 
 /**
  * Signs out after 15 minutes without input. The time of the last input is shared between tabs, so

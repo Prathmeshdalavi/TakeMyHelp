@@ -118,7 +118,7 @@ test("a payout is created with an idempotency key and released by a second admin
 test("operations assigns a waiting booking, then cancels it with a reason", async ({ browser }) => {
   const operations = await as(browser, "OPERATIONS", "/bookings?status=CONFIRMED");
   const page = operations.page;
-  const first = page.getByRole("link", { name: /^HC\d+$/ }).first();
+  const first = page.getByRole("link", { name: /^TMH\d+$/ }).first();
   const code = await first.innerText();
   await first.click();
   await expect(page.getByRole("heading", { name: `Booking ${code}` })).toBeVisible();
@@ -156,8 +156,8 @@ test("operations blocks and unblocks a customer, approves leave, adds a zone and
   await page.getByRole("button", { name: "Add zone" }).click();
   await dialog(page).getByLabel("Zone name").fill("Test Pune East");
   await dialog(page).getByLabel("City").fill("Pune");
-  await dialog(page).getByLabel("Centre latitude").fill("18.55");
-  await dialog(page).getByLabel("Centre longitude").fill("73.9");
+  await dialog(page).getByLabel("Latitude").fill("18.55");
+  await dialog(page).getByLabel("Longitude").fill("73.9");
   await dialog(page).getByLabel("Radius (km)").fill("5");
   await dialog(page).getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("row").filter({ hasText: "Test Pune East" })).toContainText("Off");

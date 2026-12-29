@@ -61,7 +61,7 @@ enforces this in `prod`.
 ## 5. Application release
 | Item | Status | Notes |
 |---|---|---|
-| Android release signing with an upload key; Play Console account | ⬜ | Both apps are signed with the debug key today. |
+| Android release signing with an upload key; Play Console account | ⬜ | Release builds now stop without an upload key ([release-signing.md](release-signing.md)). The key itself is still needed. |
 | Privacy policy, terms, rate card and catalogue signed off | ⬜ | Owners |
 | Admin dashboard image (nginx) with its security headers checked on the real domain | 🟡 | Checked in CI against the container |
 | First owner account; authenticator enrolled; other roles invited | ⬜ | |

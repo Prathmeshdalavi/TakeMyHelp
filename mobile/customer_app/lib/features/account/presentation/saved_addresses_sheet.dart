@@ -10,6 +10,7 @@ import '../../home/presentation/widgets/common.dart';
 import '../../../shared/widgets/guard.dart';
 import '../data/address_store.dart';
 import 'address_location.dart';
+import 'map_picker.dart';
 
 /// Lists saved addresses; tap one to use it, or add a new one.
 Future<void> showSavedAddressesSheet(BuildContext context) =>
@@ -268,6 +269,22 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
     }
   }
 
+  Future<void> _pickOnMap() async {
+    final at = await pickOnMap(
+      context,
+      host: ref.read(addressMapHostProvider)!,
+      start: _pin,
+      // A saved place dropped because the area changed still shows where to look.
+      near: _saved,
+    );
+    if (at != null && mounted) {
+      setState(() {
+        _taken = at;
+        _locationError = null;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _line1.dispose();
@@ -380,6 +397,9 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
             error: _locationError,
             dropped: _taken == null && _areaChanged,
             onUse: _locate,
+            onPickOnMap: ref.watch(addressMapHostProvider) == null
+                ? null
+                : _pickOnMap,
             onRemove: () => setState(() {
               _taken = null;
               _saved = null;
