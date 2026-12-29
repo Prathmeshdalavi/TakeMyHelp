@@ -8,6 +8,7 @@ import '../../../core/location/location_consent.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/network/backend.dart';
 import '../../auth/data/session.dart';
+import 'customer_sharing.dart';
 import 'work_store.dart';
 
 /// The server ignores a fix wider than this.
@@ -54,6 +55,14 @@ class LocationSharing extends Notifier<Sharing> {
     ref.watch(locationSourceProvider);
     ref.listen(sessionProvider.select((s) => s.signedIn), (_, _) => _update());
     ref.listen(workProvider.select((s) => s.online), (_, _) => _update());
+    // The notification says who sees the position, so it is put up again when
+    // that changes. Only on screen: a service cannot be started off it.
+    ref.listen(customerSharingProvider.select((s) => s.value?.given ?? false), (
+      _,
+      _,
+    ) {
+      if (_onScreen) _stopPositions();
+    });
     final lifecycle = AppLifecycleListener(
       onShow: _update,
       // Without the background stream nothing runs off screen.
@@ -158,11 +167,14 @@ class LocationSharing extends Notifier<Sharing> {
             ? null
             : 'Allow notifications to get jobs while your phone is locked.';
         if (visible && _onScreen) {
-          _positions = source.positions().listen(
-            (fix) => _latest = fix,
-            // The timer reads the position itself and says what is wrong.
-            onError: (Object _) {},
-          );
+          final seen = ref.read(customerSharingProvider).value?.given ?? false;
+          _positions = source
+              .positions(customerMaySee: seen)
+              .listen(
+                (fix) => _latest = fix,
+                // The timer reads the position itself and says what is wrong.
+                onError: (Object _) {},
+              );
         }
       }
       state = (on: true, problem: limit, stalled: state.stalled);

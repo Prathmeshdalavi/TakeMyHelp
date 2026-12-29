@@ -19,6 +19,7 @@ import '../../../shared/widgets/ui.dart';
 import '../../support/presentation/sos_sheet.dart';
 import '../data/work_store.dart';
 import '../domain/job.dart';
+import 'customer_sharing_card.dart';
 import 'job_done_view.dart';
 import 'visit_safety.dart';
 
@@ -237,7 +238,11 @@ class _JobScreenState extends ConsumerState<JobScreen> {
           const SizedBox(height: 12),
         ],
         ...switch (stage) {
-          JobStage.onTheWay => _travel(job),
+          JobStage.onTheWay => [
+            ..._travel(job),
+            const SizedBox(height: 12),
+            const CustomerSharingCard(),
+          ],
           JobStage.arrived => _arrived(job, work),
           _ => _working(job, work),
         },

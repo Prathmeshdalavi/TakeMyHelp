@@ -79,8 +79,10 @@ while the app is in the background, and that updates continue with the screen lo
   legally reviewed. It has to say: the worker app collects precise location in the background only while the
   worker is online or on a visit; why (offers, arrival check, customer's view of who is nearby); that customers
   see a first name, rating and rounded distance, never coordinates; that history is deleted after 30 days
-  (`locationRetention`); that the latest position is kept until it is replaced or the account is erased; and
-  that Google Firebase delivers notifications.
+  (`locationRetention`). If live tracking is ever switched on, it also has to say that the customer of the current
+  booking can see the exact position of a worker who agreed to it (see
+  [maps-integration-setup.md](maps-integration-setup.md)). The policy also says that the latest position is kept
+  until it is replaced or the account is erased; and that Google Firebase delivers notifications.
 - Google Play: declare the `location` foreground service type with a demonstration video, and fill in Data
   Safety (precise location, device identifiers, app functionality). `ACCESS_BACKGROUND_LOCATION` is not requested.
 - App Store: background location justification and privacy labels.

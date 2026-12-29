@@ -396,7 +396,7 @@ public class SettingCatalog {
 		termsVersion = text("app.terms-version", 20).sensitive().partial("Both apps ask for acceptance of a new version; the legal text itself is not served");
 		privacyVersion = text("app.privacy-version", 20).sensitive().partial("Both apps ask for acceptance of a new version; the legal text itself is not served");
 		featureFlags = text("app.feature-flags", 500).partial(
-				"name=on or name=off, comma separated. Known names: chat, visit-sharing (on unless off), safety-check-prompts (off unless on)");
+				"name=on or name=off, comma separated. Known names: chat, visit-sharing (on unless off), safety-check-prompts, live-tracking (off unless on)");
 	}
 
 	public Collection<Setting<?>> all() {

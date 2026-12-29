@@ -200,7 +200,7 @@ only. Passing it does **not** complete this milestone.
 | 5.1 | Serviceability: points inside and outside a zone are answered correctly in the backend, dashboard and customer app | MET | CI; device showed a served point (an unserved point was tested automatically only) |
 | 5.2 | Zones can be drawn, edited, saved and shown again in the dashboard | MET | CI; real browser map (local) |
 | 5.3 | Geofencing: the owner lists the events that need it, and each is enforced by the backend and tested | PARTIAL | Zone containment and a 100 m arrival check exist. A worker with location off can still mark arrival. No list of required events |
-| 5.4 | Live tracking: during an active booking only, the customer sees the assigned worker move on a map, updated at least every 30 s | PENDING | Positions reach the backend; no customer view |
+| 5.4 | Live tracking: during an active booking only, the customer sees the assigned worker move on a map, updated at least every 30 s | PARTIAL | Built and tested automatically, switched off. Needs product and legal approval and a test on two phones |
 | 5.5 | Routes: the worker's route to the address is drawn from real road data | PENDING | Depends on 3.6 |
 | 5.6 | ETA: shown from road data, refreshed while travelling, and never presented as real when estimated | PENDING | The estimate is flagged as simulated; the dashboard labels it |
 
