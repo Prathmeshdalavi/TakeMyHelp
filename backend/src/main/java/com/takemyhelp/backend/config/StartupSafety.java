@@ -50,6 +50,13 @@ public class StartupSafety {
 		}
 	}
 
+	/** The server key travels in this request, and so do the positions of the expert and the home. */
+	private static void maps(Environment env, List<String> found) {
+		if (!env.getProperty("google.routes-url", "https://").regionMatches(true, 0, "https://", 0, 8)) {
+			found.add("google.routes-url must use https");
+		}
+	}
+
 	static List<String> problems(Environment env) {
 		boolean prod = env.acceptsProfiles(Profiles.of("prod", "staging"));
 		boolean local = env.acceptsProfiles(Profiles.of("dev", "test"));
@@ -66,6 +73,7 @@ public class StartupSafety {
 		database(env, found);
 		secrets(env, found);
 		signIn(env, found);
+		maps(env, found);
 		if ("log".equals(env.getProperty("app.sms.provider", "none"))) {
 			found.add("app.sms.provider=log writes codes to the log");
 		}

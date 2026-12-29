@@ -28,6 +28,7 @@ import com.takemyhelp.backend.common.security.CurrentUser;
 import com.takemyhelp.backend.modules.helper.dto.ExpertRequests;
 import com.takemyhelp.backend.modules.helper.service.EarningsService;
 import com.takemyhelp.backend.modules.helper.service.ExpertLifeService;
+import com.takemyhelp.backend.modules.helper.service.JobRouteService;
 import com.takemyhelp.backend.modules.helper.service.ExpertService;
 import com.takemyhelp.backend.modules.helper.service.JobService;
 
@@ -43,9 +44,11 @@ public class ExpertController {
 	private final EarningsService earnings;
 	private final ExpertLifeService life;
 	private final Idempotency idempotency;
+	private final JobRouteService routes;
 
 	public ExpertController(ExpertService experts, JobService jobs, EarningsService earnings, ExpertLifeService life,
-			Idempotency idempotency) {
+			Idempotency idempotency, JobRouteService routes) {
+		this.routes = routes;
 		this.experts = experts;
 		this.jobs = jobs;
 		this.earnings = earnings;
@@ -122,6 +125,11 @@ public class ExpertController {
 	@GetMapping("/me/jobs/{id}")
 	public ApiResponse<Map<String, Object>> job(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return ApiResponse.ok(jobs.job(CurrentUser.id(jwt), id));
+	}
+
+	@GetMapping("/me/jobs/{id}/route")
+	public ApiResponse<Map<String, Object>> route(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+		return ApiResponse.ok(routes.route(CurrentUser.id(jwt), id));
 	}
 
 	@PostMapping("/me/jobs/{id}/arrive")

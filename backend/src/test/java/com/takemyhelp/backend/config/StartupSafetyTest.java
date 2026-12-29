@@ -113,6 +113,18 @@ class StartupSafetyTest {
 	}
 
 	@Test
+	void theGoogleServerKeyOnlyTravelsEncrypted() {
+		for (String profile : new String[] { "prod", "staging" }) {
+			Map<String, String> p = safe();
+			p.put("google.routes-url", "http://routes.invalid/");
+			assertThat(check(profile, p)).containsExactly("google.routes-url must use https");
+			p.put("google.routes-url", "https://routes.invalid/");
+			assertThat(check(profile, p)).isEmpty();
+		}
+		assertThat(check("dev", Map.of("google.routes-url", "http://localhost:9000/"))).isEmpty();
+	}
+
+	@Test
 	void secretsMustDifferAndAreNeverPrinted() {
 		Map<String, String> p = safe();
 		p.put("app.otp.pepper", p.get("app.jwt.secret"));
