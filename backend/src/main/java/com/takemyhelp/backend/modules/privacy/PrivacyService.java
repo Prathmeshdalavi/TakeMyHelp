@@ -119,6 +119,8 @@ public class PrivacyService {
 		out.put("attendance", list("SELECT day, present FROM attendance WHERE expert_id = ? ORDER BY day", user));
 		out.put("safetyEvents", list("SELECT kind, reason, latitude, longitude, created_at FROM safety_events "
 				+ "WHERE expert_id = ? ORDER BY created_at", user));
+		out.put("locationSharingConsents", list("SELECT version, accepted_at, withdrawn_at "
+				+ "FROM location_sharing_consents WHERE expert_id = ? ORDER BY id", user));
 		out.put("locationHistory", list("SELECT latitude, longitude, recorded_at FROM location_history "
 				+ "WHERE expert_id = ? ORDER BY recorded_at", user));
 		out.put("referrals", list("SELECT name, status, created_at FROM expert_referrals WHERE expert_id = ?", user));
@@ -188,6 +190,7 @@ public class PrivacyService {
 				"DELETE FROM support_messages WHERE user_id = ?",
 				"DELETE FROM sms_outbox WHERE created_by = ?",
 				"DELETE FROM location_history WHERE expert_id = ?",
+				"UPDATE location_sharing_consents SET withdrawn_at = now() WHERE expert_id = ? AND withdrawn_at IS NULL",
 				"DELETE FROM expert_skills WHERE expert_id = ?",
 				"DELETE FROM nominees WHERE expert_id = ?",
 				"DELETE FROM expert_references WHERE expert_id = ?",

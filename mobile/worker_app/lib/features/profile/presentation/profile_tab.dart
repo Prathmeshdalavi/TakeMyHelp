@@ -14,6 +14,7 @@ import '../../earnings/data/rate_card.dart';
 import '../../home/presentation/alert_carousel.dart';
 import '../../home/presentation/home_tab_provider.dart';
 import '../../jobs/data/work_store.dart';
+import '../../jobs/presentation/customer_sharing_card.dart';
 import '../../onboarding/data/kyc_store.dart';
 import '../../refer/data/refer_store.dart';
 import '../../rewards/data/rewards_store.dart';
@@ -293,7 +294,11 @@ class ProfileTab extends ConsumerWidget {
                       'Health insurance',
                       Routes.insuranceFor('health'),
                     ),
-                    row(Icons.storefront_rounded, 'TakeMyHelp shop', Routes.store),
+                    row(
+                      Icons.storefront_rounded,
+                      'TakeMyHelp shop',
+                      Routes.store,
+                    ),
                     row(Icons.toll_rounded, 'My coins', Routes.coins),
                   ],
                 ),
@@ -333,6 +338,7 @@ class ProfileTab extends ConsumerWidget {
                     ],
                   ),
                   const SectionTitle('Privacy and safety'),
+                  const CustomerSharingCard(),
                   MenuCard(
                     children: [
                       AppRow(

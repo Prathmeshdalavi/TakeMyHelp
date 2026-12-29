@@ -2,9 +2,39 @@
 
 Everything is off by default. With no settings the dashboard and the apps behave exactly as before.
 
-**Pending: live helper tracking is not integrated.** The apps use only the location picker (customer app) and the
-Maps panel (admin dashboard). The tracking screen of the Maps module (its phases 3 to 6) is not a dependency of any
-app here. On 29 December 2026 that work was only on local branches of the `TakeMyHelp-Map` repository, not on GitHub.
+**Live helper tracking is integrated but switched off**, and must stay off until product and legal approve it. See
+[section 0](#0-live-helper-tracking) below.
+
+## 0. Live helper tracking
+
+The customer app shows the `takemyhelp_tracking` screen of the `TakeMyHelp-Map` repository for a booking whose
+expert is on the way. The worker app has a separate switch that a worker must turn on first.
+
+A position reaches a customer only while **all** of these hold. The server checks them on every request:
+
+- the feature flag `live-tracking=on` is set in `app.feature-flags` (off unless on);
+- the worker has agreed to the current wording, and has not withdrawn;
+- the booking is `ASSIGNED`, belongs to that customer, and starts within `visit.tracking-before` (60 minutes);
+- the worker is online, and neither has blocked the other;
+- the position was sent for this booking, after it was assigned and agreed to, less than 5 minutes ago.
+
+| Call | Who | What |
+|---|---|---|
+| `GET /bookings/{id}/tracking` | The booking's customer | Status, home, first name, rating, `sharing`, `position` with its age |
+| `GET`, `PUT`, `DELETE /experts/me/location-sharing` | The worker | Read, agree (with the version shown), withdraw |
+
+Agreements and withdrawals are kept in `location_sharing_consents` (V22) and appear in the worker's data export.
+
+**Before switching it on:**
+
+- [ ] Product and legal approve showing a worker's position to customers, and the wording in
+      `mobile/worker_app/lib/features/jobs/data/customer_sharing.dart`. It is a draft, in English only. When it
+      changes, change its version there and in `TrackingService`: every worker is then asked again.
+- [ ] The privacy policy covers it (see [location-and-push-release.md](location-and-push-release.md)).
+- [ ] The customer app is built with `MAPS_ENABLED` and a restricted key (section 2).
+- [ ] A real booking has been followed on two phones, Android and iOS. This has not been done.
+
+There is no route, arrival time or "on the way" status: nothing computes them yet.
 
 ## 1. Admin dashboard (React host)
 

@@ -26,6 +26,12 @@ dependencies:
       url: https://github.com/Prathmeshdalavi/TakeMyHelp-Map.git
       path: flutter/takemyhelp_maps
       ref: 76ef41d8263e62261171a1193a828c2a0d9454df
+  # The screen that follows an assigned expert. Shown only with MAPS_ENABLED and the server's live-tracking switch.
+  takemyhelp_tracking:
+    git:
+      url: https://github.com/Prathmeshdalavi/TakeMyHelp-Map.git
+      path: flutter/takemyhelp_tracking
+      ref: 9053fa6d91bcd1c90729c28cc77d737ecf4ee699
 
 # The Maps package points at its own mirror of the host contract; the app supplies the real one.
 dependency_overrides:

@@ -34,17 +34,22 @@ LocationSettings _settings() {
 /// Settings that keep positions coming with the app minimised or the phone
 /// locked. Android runs a foreground service with a notification that stays up;
 /// iOS shows its blue location indicator. Both end when the stream is cancelled.
-LocationSettings _backgroundSettings() {
+///
+/// [customerMaySee] when the worker has agreed to be seen by the customer they
+/// travel to, which the notification then says.
+LocationSettings _backgroundSettings({required bool customerMaySee}) {
   const accuracy = LocationAccuracy.high;
   return switch (defaultTargetPlatform) {
     TargetPlatform.android => AndroidSettings(
       accuracy: accuracy,
       forceLocationManager: true,
       intervalDuration: locationEvery,
-      foregroundNotificationConfig: const ForegroundNotificationConfig(
+      foregroundNotificationConfig: ForegroundNotificationConfig(
         notificationTitle: "You're online",
-        notificationText:
-            'TakeMyHelp Partner is sharing your location. Go offline to stop.',
+        notificationText: customerMaySee
+            ? 'TakeMyHelp Partner is sharing your location. Your customer can '
+                  'see it while you travel to them. Go offline to stop.'
+            : 'TakeMyHelp Partner is sharing your location. Go offline to stop.',
         notificationChannelName: 'Location sharing while online',
         setOngoing: true,
         // Without it a locked phone sleeps and positions arrive late, in a
@@ -134,9 +139,10 @@ class LocationSource {
   }
 
   /// Positions that keep coming in the background, until cancelled.
-  Stream<GeoFix> positions() =>
-      Geolocator.getPositionStream(locationSettings: _backgroundSettings())
-          .map(_fix);
+  Stream<GeoFix> positions({bool customerMaySee = false}) =>
+      Geolocator.getPositionStream(
+        locationSettings: _backgroundSettings(customerMaySee: customerMaySee),
+      ).map(_fix);
 }
 
 /// Replaced in tests where the phone itself is not what is tested.

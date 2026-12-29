@@ -20,6 +20,7 @@ abstract final class Routes {
   static const paymentStatus = '/payment-status';
   static const paymentFailed = '/payment-failed';
   static const booking = '/booking/:id';
+  static const tracking = '/booking/:id/tracking';
   static const instant = '/instant';
   static const service = '/service/:id';
 
@@ -28,4 +29,7 @@ abstract final class Routes {
 
   /// Path for one booking's live screen.
   static String bookingDetail(String id) => '/booking/$id';
+
+  /// Path for following one booking's expert on the map.
+  static String bookingTracking(String id) => '/booking/$id/tracking';
 }

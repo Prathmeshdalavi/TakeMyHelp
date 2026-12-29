@@ -56,7 +56,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     void reload() =>
         ref.read(bookingStoreProvider.notifier).reload(widget.bookingId);
     Future.microtask(reload);
-    _poll = Timer.periodic(const Duration(seconds: 10), (_) => reload());
+    _poll = Timer.periodic(const Duration(seconds: 10), (_) {
+      // Not while another page covers this one; tracking asks for itself.
+      if (TickerMode.valuesOf(context).enabled) reload();
+    });
   }
 
   @override

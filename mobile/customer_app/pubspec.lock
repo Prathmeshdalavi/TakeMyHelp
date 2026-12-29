@@ -834,6 +834,15 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  takemyhelp_tracking:
+    dependency: "direct main"
+    description:
+      path: "flutter/takemyhelp_tracking"
+      ref: "9053fa6d91bcd1c90729c28cc77d737ecf4ee699"
+      resolved-ref: "9053fa6d91bcd1c90729c28cc77d737ecf4ee699"
+      url: "https://github.com/Prathmeshdalavi/TakeMyHelp-Map.git"
+    source: git
+    version: "0.1.0"
   term_glyph:
     dependency: transitive
     description:

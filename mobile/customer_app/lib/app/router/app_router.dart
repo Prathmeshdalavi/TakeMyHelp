@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +24,7 @@ import '../../features/home/presentation/home_shell.dart';
 import '../../features/services/presentation/explore_screen.dart';
 import '../../features/services/presentation/search_screen.dart';
 import '../../features/services/presentation/service_detail_screen.dart';
+import '../../features/tracking/tracking_page.dart';
 import 'routes.dart';
 
 /// Central route table. Add each feature's routes here (or compose them from
@@ -119,6 +121,13 @@ GoRouter buildRouter({String initialLocation = Routes.splash}) {
         path: Routes.booking,
         builder: (context, state) =>
             BookingDetailScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.tracking,
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return TrackingPage(key: ValueKey(id), bookingId: id);
+        },
       ),
       GoRoute(
         path: Routes.instant,

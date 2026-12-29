@@ -21,6 +21,8 @@ public record VisitProperties(
 		@DefaultValue("30m") Duration overdueAfter,
 		@DefaultValue("100") int arrivalRadiusMeters,
 		@DefaultValue("50") int gpsAccuracyMeters,
+		// How long before the start a customer may see an expert who agreed to it.
+		@DefaultValue("60m") Duration trackingBefore,
 		@DefaultValue("true") boolean highRiskChecks,
 		@DefaultValue("false") boolean strictOnboarding,
 		@DefaultValue("2") int minReferences) {
