@@ -2,6 +2,10 @@
 
 Everything is off by default. With no settings the dashboard and the apps behave exactly as before.
 
+**Pending: live helper tracking is not integrated.** The apps use only the location picker (customer app) and the
+Maps panel (admin dashboard). The tracking screen of the Maps module (its phases 3 to 6) is not a dependency of any
+app here. On 29 December 2026 that work was only on local branches of the `TakeMyHelp-Map` repository, not on GitHub.
+
 ## 1. Admin dashboard (React host)
 
 | Setting | Where | Meaning |
