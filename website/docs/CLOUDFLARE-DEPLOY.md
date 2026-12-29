@@ -7,7 +7,7 @@ The site is a Next.js app that runs as a Cloudflare Worker through the OpenNext 
 
 | Setting | Value |
 |---|---|
-| Repository | `Prathmeshdalavi/helper-app` |
+| Repository | `Prathmeshdalavi/TakeMyHelp` |
 | Production branch | `feature/website` until the website is merged, then `main` |
 | Root directory (Path) | `/website` |
 | Build command | `npx @opennextjs/cloudflare build` |
@@ -16,7 +16,7 @@ The site is a Next.js app that runs as a Cloudflare Worker through the OpenNext 
 | Preview builds | off |
 
 The Worker name in `wrangler.jsonc` (`takemyhelp`) must match the Cloudflare project name.
-The Cloudflare GitHub app must have access to the `helper-app` repository.
+The Cloudflare GitHub app must have access to the `TakeMyHelp` repository.
 
 ## Safe defaults in production
 
