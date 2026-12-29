@@ -12,6 +12,8 @@ import '../../../app/router/routes.dart';
 import '../../../shared/widgets/premium.dart';
 import '../../../shared/widgets/guard.dart';
 import '../../home/presentation/widgets/common.dart';
+import '../../tracking/track_expert_button.dart';
+import '../../tracking/tracking_page.dart';
 import '../../../core/network/backend.dart';
 import '../data/booking_store.dart';
 import '../domain/booking.dart';
@@ -691,6 +693,10 @@ class _Body extends ConsumerWidget {
     if (b.expert != null && b.status != BookingStatus.cancelled) {
       gap();
       children.add(_ExpertCard(booking: b));
+      if (canTrackExpert(b, enabled: ref.watch(trackingEnabledProvider))) {
+        gap();
+        children.add(TrackExpertButton(bookingId: b.id));
+      }
     }
     if (ref.watch(backendProvider) != null &&
         (b.status == BookingStatus.arrived ||

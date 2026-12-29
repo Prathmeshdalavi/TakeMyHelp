@@ -1,15 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
-import '../../../app/router/routes.dart';
 import '../../../core/config/remote_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/backend.dart';
 import '../../../shared/widgets/guard.dart';
 import '../../../shared/widgets/premium.dart';
-import '../../tracking/tracking_page.dart';
 import '../data/booking_store.dart';
 import '../data/payments.dart';
 import '../domain/booking.dart';
@@ -24,19 +21,10 @@ List<Widget> visitActionRows(BuildContext context, Booking b) {
       b.status == BookingStatus.inProgress ||
       b.status == BookingStatus.aboutToEnd;
   final done = b.status == BookingStatus.completed;
-  final container = ProviderScope.containerOf(context);
   final config =
-      container.read(remoteConfigProvider).value ?? const RemoteConfig();
+      ProviderScope.containerOf(context).read(remoteConfigProvider).value ??
+      const RemoteConfig();
   return [
-    if (b.serverStatus == 'ASSIGNED' &&
-        assigned &&
-        container.read(trackingEnabledProvider))
-      ListRow(
-        icon: Icons.near_me_outlined,
-        title: 'Track your expert',
-        subtitle: 'On the map, if they share their location',
-        onTap: () => context.push(Routes.bookingTracking(b.id)),
-      ),
     if (b.isActive && assigned && config.flag('chat'))
       ListRow(
         icon: Icons.chat_bubble_outline_rounded,
