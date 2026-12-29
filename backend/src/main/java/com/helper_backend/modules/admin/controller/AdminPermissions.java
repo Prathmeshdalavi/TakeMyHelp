@@ -47,7 +47,7 @@ public final class AdminPermissions {
 
 	/** First path segment after /api/v1/admin/ to area. */
 	private static final Map<String, String> SEGMENTS = Map.ofEntries(Map.entry("users", "users"),
-			Map.entry("experts", "experts"), Map.entry("kyc", "verification"),
+			Map.entry("experts", "experts"), Map.entry("expert-whitelist", "experts"), Map.entry("kyc", "verification"),
 			Map.entry("kyc-reverification", "verification"), Map.entry("bookings", "bookings"),
 			Map.entry("leaves", "operations"), Map.entry("overtime-slots", "operations"),
 			Map.entry("hospitals", "operations"), Map.entry("announcements", "announcements"),

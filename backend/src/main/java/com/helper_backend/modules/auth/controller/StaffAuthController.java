@@ -11,6 +11,7 @@ import com.helper_backend.common.api.ApiResponse;
 import com.helper_backend.modules.auth.dto.AuthResponse;
 import com.helper_backend.modules.auth.dto.CheckPhoneRequest;
 import com.helper_backend.modules.auth.dto.OtpCodeRequest;
+import com.helper_backend.modules.auth.dto.VerifyWidgetRequest;
 import com.helper_backend.modules.auth.service.StaffAuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,12 +31,19 @@ public class StaffAuthController {
 	@PostMapping("/worker/check-phone")
 	public ApiResponse<Map<String, Boolean>> checkPhone(@Valid @RequestBody CheckPhoneRequest req,
 			HttpServletRequest http) {
-		return ApiResponse.ok(Map.of("registered", auth.expertRegistered(req.phone(), http.getRemoteAddr())));
+		return ApiResponse.ok(auth.expertStatus(req.phone(), http.getRemoteAddr()));
 	}
 
 	@PostMapping("/worker/verify-otp")
 	public ApiResponse<AuthResponse> worker(@Valid @RequestBody OtpCodeRequest req, HttpServletRequest http) {
 		return ApiResponse.ok(auth.verifyExpert(req, http.getRemoteAddr()));
+	}
+
+	/** Worker sign-in after MSG91's widget checked the code in the app. */
+	@PostMapping("/worker/verify-widget")
+	public ApiResponse<AuthResponse> workerWidget(@Valid @RequestBody VerifyWidgetRequest req,
+			HttpServletRequest http) {
+		return ApiResponse.ok(auth.verifyExpertWidget(req, http.getRemoteAddr()));
 	}
 
 	@PostMapping("/admin/verify-otp")

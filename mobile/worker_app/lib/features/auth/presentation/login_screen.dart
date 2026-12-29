@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
 import '../../../app/router/routes.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../shared/widgets/guard.dart';
 import '../data/auth_repository.dart';
 import '../data/msg91_widget.dart';
@@ -43,17 +44,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
     final phone = _phone.text;
-    // With MSG91 the next screen's widget sends the code, not the server.
-    final sent =
-        ref.read(msg91InUseProvider) ||
-        await guard(
-          context,
-          () => ref.read(authRepositoryProvider).sendOtp(phone),
+    String? reqId;
+    final sent = await guard(context, () async {
+      final repo = ref.read(authRepositoryProvider);
+      if (!ref.read(msg91InUseProvider)) {
+        await repo.sendOtp(phone);
+        return;
+      }
+      // Only numbers the office approved can sign up; the check also saves
+      // an SMS for a number that would be refused anyway.
+      if (!await repo.isApproved(phone)) {
+        throw const AppException(
+          'FORBIDDEN',
+          'Your number is not approved yet. Please contact the TakeMyHelp office.',
         );
+      }
+      reqId = await repo.sendWidgetOtp(phone);
+    });
     if (!mounted) return;
     setState(() => _sending = false);
     if (!sent) return;
-    context.push(Routes.otp, extra: AuthArgs(phone: phone));
+    context.push(
+      Routes.otp,
+      extra: AuthArgs(phone: phone, reqId: reqId),
+    );
   }
 
   @override

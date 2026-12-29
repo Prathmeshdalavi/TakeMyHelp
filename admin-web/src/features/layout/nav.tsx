@@ -50,6 +50,7 @@ export const NAV: NavGroup[] = [
     items: [
       item("/customers", "Customers", <UserOutlined />, "users:read"),
       item("/workers", "Workers", <TeamOutlined />, "experts:read"),
+      item("/workers/approved-numbers", "Approved numbers", <SafetyCertificateOutlined />, "experts:read"),
       item("/verification", "Verification", <IdcardOutlined />, "verification:read"),
     ],
   },

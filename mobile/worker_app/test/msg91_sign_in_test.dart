@@ -40,6 +40,7 @@ void main() {
   testWidgets('with MSG91 on, the app sends the code itself and the server '
       'confirms the token', (tester) async {
     final server = FakeServer({
+      'POST /auth/worker/check-phone': (200, {'allowed': true}),
       verifyCall: (200, {'accessToken': 'a', 'refreshToken': 'r'}),
       'GET /experts/me': (200, {'phone': '+919812345678'}),
     });

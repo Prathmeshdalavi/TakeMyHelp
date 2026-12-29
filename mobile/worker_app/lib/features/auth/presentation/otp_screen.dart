@@ -34,20 +34,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   int _remaining = _resendSeconds;
   bool _verifying = false;
   bool _wrong = false;
-
   /// MSG91 sends 6 digits; the demo and backend codes have 4.
   late final bool _msg91 = ref.read(msg91InUseProvider);
   late final int _length = _msg91 ? 6 : 4;
 
-  /// MSG91's request id for the code that was sent.
-  String? _reqId;
+  /// MSG91's request id for the code the login screen sent.
+  late String? _reqId = widget.args.reqId;
 
   @override
   void initState() {
     super.initState();
     _code.addListener(_onChanged);
     _startTimer();
-    if (_msg91) WidgetsBinding.instance.addPostFrameCallback((_) => _send());
   }
 
   Future<void> _send() => guard(context, () async {

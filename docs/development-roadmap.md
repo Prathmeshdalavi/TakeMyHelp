@@ -254,7 +254,7 @@ As of 25 December 2026. Each needs an account, a credential, a device or a decis
 | Approval of these acceptance criteria | Closing any milestone | Approval or changes |
 
 Upgrading an installation: the database is now named explicitly (`DB_NAME`, see
-`backend/docs/deployment-and-operations.md`), and migration V20 adds one index.
+`backend/docs/deployment-and-operations.md`), and migration V21 adds one index.
 
 ## Next
 

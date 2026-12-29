@@ -136,8 +136,9 @@ class SessionNotifier extends Notifier<Session> {
     await reload();
   }
 
-  /// Signs in after MSG91's widget checked the code: the server confirms the
-  /// widget's access token with MSG91 first. Only with a backend.
+  /// Signs in after MSG91's widget checked the code in the app. The server
+  /// confirms the access token with MSG91 and that the office approved the
+  /// number. Only with a backend.
   Future<void> verifyWidget(String phone, String accessToken) async {
     final backend = _backend!;
     final data = await backend.post('/auth/worker/verify-widget', {
