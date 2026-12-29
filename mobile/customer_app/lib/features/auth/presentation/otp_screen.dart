@@ -49,6 +49,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
+    // On Android the keyboard often does not open while the screen is still
+    // sliding in, so ask again once it has settled.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) _showKeyboard();
+      });
+    });
     _startTimer();
     _sendCode();
   }
@@ -69,6 +76,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     } on AppException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
+  }
+
+  /// requestFocus alone does nothing when the field already has focus but the
+  /// keyboard was closed (back button, or after a wrong code), so also ask the
+  /// keyboard to show.
+  void _showKeyboard() {
+    _focus.requestFocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
   }
 
   void _startTimer() {
@@ -147,7 +162,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         _verifying = false;
         _error = failure;
       });
-      _focus.requestFocus();
+      _showKeyboard();
       return;
     }
     context.go(Routes.success, extra: args);
@@ -156,7 +171,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   void _resend() {
     _controller.clear();
     _startTimer();
-    _focus.requestFocus();
+    _showKeyboard();
     _sendCode();
   }
 
@@ -227,7 +242,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 const SizedBox(height: 28),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _focus.requestFocus(),
+                  onTap: _showKeyboard,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [

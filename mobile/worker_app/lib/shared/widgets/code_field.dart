@@ -31,6 +31,23 @@ class _CodeFieldState extends State<CodeField> {
   void initState() {
     super.initState();
     widget.controller.addListener(_repaint);
+    if (widget.autofocus) {
+      // On Android the keyboard often does not open when a screen is still
+      // sliding in, so ask again once it has settled.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future<void>.delayed(const Duration(milliseconds: 350), () {
+          if (mounted) _showKeyboard();
+        });
+      });
+    }
+  }
+
+  /// requestFocus alone does nothing when the field already has focus but the
+  /// keyboard was closed (back button, or after a wrong code), so also ask the
+  /// keyboard to show.
+  void _showKeyboard() {
+    _focus.requestFocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
   }
 
   void _repaint() => setState(() {});
@@ -50,7 +67,7 @@ class _CodeFieldState extends State<CodeField> {
       textField: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _focus.requestFocus,
+        onTap: _showKeyboard,
         child: Stack(
           alignment: Alignment.center,
           children: [
