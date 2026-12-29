@@ -112,14 +112,12 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --debug --no-codesign --dart-define-from-file=env/dev.json
       - name: Maps switched on without a key must stop the build
-        if: matrix.app == 'customer_app'
         run: |
           if flutter build ios --debug --no-codesign --dart-define=MAPS_ENABLED=true > maps.log 2>&1; then
             echo "::error::Built with the map on and no key"; exit 1
           fi
           grep -q "there is no Maps key" maps.log || { tail -n 40 maps.log; exit 1; }
       - name: Maps switched on with a key builds
-        if: matrix.app == 'customer_app'
         run: |
           echo "MAPS_IOS_KEY=ci-placeholder-not-a-key" > ios/Flutter/Secrets.xcconfig
           flutter build ios --debug --no-codesign --dart-define=MAPS_ENABLED=true

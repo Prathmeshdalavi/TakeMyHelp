@@ -16,10 +16,11 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   geolocator: ^14.2.0
   go_router: ^18.1.4
+  google_maps_flutter: ^2.20.0
   image_picker: ^1.2.4
   material_ui: ^1.11.1
-  # Host side of the Maps contract. The Maps package itself is added later: docs/maps-integration-setup.md.
   sendotp_flutter_sdk: 0.0.2
+  # Host side of the Maps contract. The job map uses the Google plugin directly: docs/maps-integration-setup.md.
   takemyhelp_maps_host:
     path: ../packages/takemyhelp_maps_host
 

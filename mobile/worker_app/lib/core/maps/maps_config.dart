@@ -1,7 +1,11 @@
-/// Switches for the Maps Module. Off by default: the app works exactly as before.
-/// Turn it on with `"MAPS_ENABLED": "true"` in env/*.json once the Maps package is a dependency
-/// (see docs/maps-integration-setup.md). Never put a Google key here: the app binary is public, and the
-/// Maps package gets its own restricted client key from its own configuration.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Whether this build shows real maps. Off by default: the job screen then draws a picture of a map.
+/// Turn it on with `"MAPS_ENABLED": "true"` in env/*.json. The Google key is never put here: it comes from
+/// the platform settings (see docs/maps-integration-setup.md).
 abstract final class MapsConfig {
   static const enabled = bool.fromEnvironment('MAPS_ENABLED');
 }
+
+/// [MapsConfig.enabled], which tests replace.
+final mapsEnabledProvider = Provider<bool>((ref) => MapsConfig.enabled);
